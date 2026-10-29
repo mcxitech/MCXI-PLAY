@@ -1,6 +1,7 @@
 import { Repo } from './lib/repo'
 import { jsonError } from './lib/json'
 import { handlePublicRoutes } from './routes/public'
+import { handleAdminRoutes } from './routes/admin'
 
 export interface Env {
   DB: D1Database
@@ -31,7 +32,8 @@ export default {
       const publicResponse = await handlePublicRoutes(request, url, repo)
       if (publicResponse) return publicResponse
 
-      // Admin routes will be added in Phase 6
+      const adminResponse = await handleAdminRoutes(request, url, repo, env.ADMIN_PASSWORD_HASH)
+      if (adminResponse) return adminResponse
 
       return jsonError('Ruta no encontrada', 404)
     } catch (err) {

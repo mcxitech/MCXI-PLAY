@@ -132,21 +132,21 @@
 ## FASE 6 — Dashboard Administrativo
 **Responsable: Claude Code | Revisión: Codex**
 
-- [ ] Implementar autenticación administrativa segura.
-- [ ] Proteger APIs administrativas del lado del servidor.
-- [ ] Crear dashboard principal.
-- [ ] Mostrar pedidos.
-- [ ] Mostrar compradores.
-- [ ] Mostrar juegos vendidos.
-- [ ] Mostrar estados de pago.
-- [ ] Crear filtros y búsqueda.
-- [ ] Crear editor de precios.
-- [ ] Crear editor de configuración de plantillas.
-- [ ] Crear activación y desactivación de plantillas.
-- [ ] Crear estadísticas derivadas de datos reales.
-- [ ] Crear registro de cambios importantes.
-- [ ] Implementar cierre de sesión.
-- [ ] Probar accesos no autorizados.
+- [x] Implementar autenticación administrativa segura.
+- [x] Proteger APIs administrativas del lado del servidor.
+- [x] Crear dashboard principal.
+- [x] Mostrar pedidos.
+- [x] Mostrar compradores.
+- [x] Mostrar juegos vendidos.
+- [x] Mostrar estados de pago.
+- [x] Crear filtros y búsqueda.
+- [x] Crear editor de precios.
+- [x] Crear editor de configuración de plantillas.
+- [x] Crear activación y desactivación de plantillas.
+- [x] Crear estadísticas derivadas de datos reales.
+- [x] Crear registro de cambios importantes.
+- [x] Implementar cierre de sesión.
+- [x] Probar accesos no autorizados.
 - [ ] Preparar auditoría de Codex.
 
 ---

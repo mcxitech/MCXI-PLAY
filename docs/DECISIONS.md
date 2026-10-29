@@ -22,6 +22,36 @@
 **Decision:** Use `"paths": {"@/*": ["./src/*"]}` without `baseUrl` (removed in TS 7).
 **Reason:** TS 7 requires relative paths in the `paths` config and no longer supports `baseUrl`.
 
+## D006 — ULID for primary keys
+**Date:** 2026-10-28
+**Decision:** Use ULIDs (Universally Unique Lexicographically Sortable Identifiers) as TEXT primary keys in D1.
+**Alternatives:** Auto-increment integers, UUIDs.
+**Reason:** ULIDs are sortable by creation time (useful for ordering), URL-safe, and don't leak sequence information. D1 is SQLite-based — TEXT keys work well. No auto-increment race conditions in distributed Workers.
+
+## D007 — Prices stored as integer centavos
+**Date:** 2026-10-28
+**Decision:** Store prices in MXN centavos (e.g., 14900 = $149.00 MXN).
+**Alternatives:** Decimal/float, string.
+**Reason:** Avoids floating-point rounding errors. Standard practice for financial data.
+
+## D008 — Password-based admin auth with session cookie
+**Date:** 2026-10-28
+**Decision:** Single admin authenticates with password. Session stored as HttpOnly/Secure/SameSite=Strict cookie. Password hash stored as Cloudflare secret.
+**Alternatives:** JWT, OAuth, magic links.
+**Reason:** Simplest secure approach for single-admin MVP. No token refresh complexity. Cookie automatically sent with requests.
+
+## D009 — Buyer identified by token, not account
+**Date:** 2026-10-28
+**Decision:** Buyers receive a random 32-char token in their management URL. No accounts, no passwords, no cookies.
+**Alternatives:** Email-based login, magic links.
+**Reason:** Minimum friction. Buyer only needs their link. Token is unguessable (256-bit entropy). Acceptable for a gift management page.
+
+## D010 — Separate game bundle for ZIP export
+**Date:** 2026-10-28
+**Decision:** Build the Phaser game as a standalone bundle that reads config.json at startup. Same bundle used online (config from API) and in ZIP (config from file).
+**Alternatives:** Server-side rendering, code generation per gift.
+**Reason:** One build artifact serves all gifts. ZIP export is just: bundle + config + assets + wrapper HTML. No per-gift compilation needed.
+
 ## D004 — Monorepo-lite structure
 **Date:** 2026-10-28
 **Decision:** Keep frontend (`src/`) and worker (`worker/`) in the same repo with separate tsconfigs.

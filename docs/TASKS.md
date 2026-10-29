@@ -16,28 +16,28 @@
 - [x] Crear `CLAUDE.md` y `AGENTS.md`.
 - [x] Crear checklist persistente.
 - [x] Configurar scripts de desarrollo y compilación.
-- [ ] Ejecutar compilación inicial.
-- [ ] Inicializar Git si todavía no existe.
-- [ ] Crear commit inicial.
+- [x] Ejecutar compilación inicial.
+- [x] Inicializar Git si todavía no existe.
+- [x] Crear commit inicial.
 
 ---
 
 ## FASE 1 — Producto y Arquitectura
 **Responsable: Claude Code | Apoyo opcional: Kimi gratuito**
 
-- [ ] Definir alcance comercial del MVP.
-- [ ] Definir el flujo del visitante.
-- [ ] Definir el flujo del comprador.
-- [ ] Definir el flujo del destinatario.
-- [ ] Definir el flujo del administrador.
-- [ ] Diseñar el modelo de plantillas reutilizables.
-- [ ] Diseñar la estructura de pedidos.
-- [ ] Diseñar la estructura de juegos personalizados.
-- [ ] Diseñar los permisos y accesos.
-- [ ] Diseñar la estrategia de exportación ZIP.
-- [ ] Definir rutas públicas y privadas.
-- [ ] Crear diagrama sencillo de arquitectura.
-- [ ] Registrar decisiones técnicas.
+- [x] Definir alcance comercial del MVP.
+- [x] Definir el flujo del visitante.
+- [x] Definir el flujo del comprador.
+- [x] Definir el flujo del destinatario.
+- [x] Definir el flujo del administrador.
+- [x] Diseñar el modelo de plantillas reutilizables.
+- [x] Diseñar la estructura de pedidos.
+- [x] Diseñar la estructura de juegos personalizados.
+- [x] Diseñar los permisos y accesos.
+- [x] Diseñar la estrategia de exportación ZIP.
+- [x] Definir rutas públicas y privadas.
+- [x] Crear diagrama sencillo de arquitectura.
+- [x] Registrar decisiones técnicas.
 
 ---
 

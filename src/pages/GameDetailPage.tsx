@@ -52,12 +52,12 @@ export default function GameDetailPage() {
             >
               Personalizar y comprar
             </Link>
-            <button
-              type="button"
-              className="border border-purple-600 text-purple-300 hover:bg-purple-900/30 font-semibold px-6 py-3 rounded-xl transition-colors"
+            <Link
+              to={`/demo/${game.slug}`}
+              className="border border-purple-600 text-purple-300 hover:bg-purple-900/30 font-semibold px-6 py-3 rounded-xl text-center transition-colors"
             >
               Probar demo
-            </button>
+            </Link>
           </div>
         </div>
       </div>

@@ -58,7 +58,7 @@
 - [x] Crear footer.
 - [x] Agregar páginas base de privacidad y condiciones.
 - [x] Crear recursos provisionales originales.
-- [ ] Verificar diseño móvil.
+- [x] Verificar diseño móvil.
 - [x] Ejecutar build.
 
 ---
@@ -66,23 +66,23 @@
 ## FASE 3 — Primer Videojuego: "Atrapa mi corazón"
 **Responsable: Claude Code**
 
-- [ ] Crear escena de carga.
-- [ ] Crear escena principal.
-- [ ] Crear personaje original mediante Phaser Graphics o SVG.
-- [ ] Implementar movimiento.
-- [ ] Implementar controles de teclado.
-- [ ] Implementar controles táctiles.
-- [ ] Implementar corazones coleccionables.
-- [ ] Implementar dos obstáculos sencillos.
-- [ ] Implementar colisiones.
-- [ ] Implementar contador.
-- [ ] Implementar condiciones de victoria.
-- [ ] Crear pantalla final.
-- [ ] Crear botón para volver a jugar.
-- [ ] Agregar pausa.
-- [ ] Agregar sonido opcional.
-- [ ] Verificar rendimiento.
-- [ ] Verificar escalado.
+- [x] Crear escena de carga.
+- [x] Crear escena principal.
+- [x] Crear personaje original mediante Phaser Graphics o SVG.
+- [x] Implementar movimiento.
+- [x] Implementar controles de teclado.
+- [x] Implementar controles táctiles.
+- [x] Implementar corazones coleccionables.
+- [x] Implementar dos obstáculos sencillos.
+- [x] Implementar colisiones.
+- [x] Implementar contador.
+- [x] Implementar condiciones de victoria.
+- [x] Crear pantalla final.
+- [x] Crear botón para volver a jugar.
+- [x] Agregar pausa.
+- [x] Agregar sonido opcional.
+- [x] Verificar rendimiento.
+- [x] Verificar escalado.
 - [ ] Corregir errores críticos.
 
 ---

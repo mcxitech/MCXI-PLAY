@@ -1,42 +1,40 @@
 # MCXI Play — Handoff State
 
 ## Current Phase
-**Phase 2 — Web Principal y Catálogo (NEARLY COMPLETE)**
+**Phase 3 — Primer Videojuego "Atrapa mi corazón" (NEARLY COMPLETE)**
 
 ## Last Completed Task
-All Phase 2 tasks except manual mobile verification.
+Full Phaser 3 game implementation with all scenes, controls, and React integration.
 
 ## Important Changes
-- Installed `react-router-dom` for SPA routing.
-- Created `Layout` component (Header + Outlet + Footer).
-- Created `Header` with responsive hamburger menu for mobile.
-- Created `Footer` with links to legal pages.
-- Created `HomePage` with hero, "Cómo funciona" section, and game catalog.
-- Created `GameCard` reusable component showing name, tags, price (MXN), and link.
-- Created `GameDetailPage` with description, price, demo/purchase buttons, and feature cards.
-- Created `PrivacyPage` and `TermsPage` with base legal content.
-- Created SVG placeholder image for "Atrapa mi corazón".
-- Created `lib/constants.ts` with GameTemplate type, catalog data, and price formatter.
-- Set up React Router with all public routes + 404 page.
+- Created `BootScene` — loading screen with animated progress bar.
+- Created `MainScene` — core gameplay: player moves with keyboard/touch, collects 10 hearts, avoids 4 moving obstacles (stars and squares). Heart counter, pause (P key or button), sound toggle (M key). Collision bounce-back on obstacles.
+- Created `VictoryScene` — shows recipient name, dedication message, sender name, floating hearts, and "play again" button.
+- Created `GameConfig` type and `DEFAULT_CONFIG` — typed personalization data.
+- Created `PhaserGame` React component — lazy-loads Phaser via dynamic import, mounts/destroys cleanly.
+- Created `DemoPage` — plays the game with default config, links to customizer.
+- Wired demo button on `GameDetailPage` to `/demo/:slug`.
+- Game uses `Phaser.Scale.FIT` + `CENTER_BOTH` for responsive scaling.
+- Phaser is code-split (1.2MB chunk loads only when game is played).
+- Programmatic sound generation (sine wave) — no audio files needed.
+- All graphics are Phaser Graphics primitives — no external images needed.
 
 ## Relevant Files
-- `src/App.tsx` — Router setup
-- `src/components/Layout.tsx` — Page layout shell
-- `src/components/Header.tsx` — Responsive header with mobile nav
-- `src/components/Footer.tsx` — Footer with legal links
-- `src/components/GameCard.tsx` — Reusable game card
-- `src/pages/HomePage.tsx` — Landing page with hero + catalog
-- `src/pages/GameDetailPage.tsx` — Individual game detail
-- `src/pages/PrivacyPage.tsx` — Privacy policy
-- `src/pages/TermsPage.tsx` — Terms of service
-- `src/lib/constants.ts` — Game templates data, types, price formatter
-- `public/images/atrapa-mi-corazon.svg` — Placeholder game image
+- `src/game/config.ts` — GameConfig type, DEFAULT_CONFIG, hexToNumber
+- `src/game/BootScene.ts` — Loading screen
+- `src/game/MainScene.ts` — Core gameplay
+- `src/game/VictoryScene.ts` — Win screen with dedication
+- `src/game/createGame.ts` — Phaser.Game factory
+- `src/components/PhaserGame.tsx` — React wrapper with lazy loading
+- `src/pages/DemoPage.tsx` — Demo play page
 
 ## Pending Errors
-None.
+None known. Build passes.
 
 ## Pending Manual Verification
-- **Mobile design:** Open `http://localhost:5173` on a phone or use browser dev tools responsive mode. Check header hamburger menu, hero text sizing, game cards stacking, footer layout, and game detail page.
+- Play the game at `/demo/atrapa-mi-corazon` on desktop and mobile.
+- Verify: player movement, heart collection, obstacle collisions, score counter, victory screen, dedication display, replay button, pause, sound.
+- If critical bugs found, mark them for the "Corregir errores críticos" task.
 
 ## Next Task
-Manual mobile verification, then Phase 2 is complete. Waiting for approval to begin Phase 3.
+Manual play-testing, then Phase 3 complete. Waiting for approval to begin Phase 4 — Personalizador y Vista Previa.

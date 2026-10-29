@@ -15,10 +15,15 @@
 | Vite build | `npm run build` | Pass — 32 modules, 731ms | 2026-10-28 |
 | Dev server | `curl localhost:5173` | Pass — HTML served correctly | 2026-10-28 |
 
+## Phase 3
+
+| Test | Command | Result | Date |
+|------|---------|--------|------|
+| Vite build | `npm run build` | Pass — 41 modules, Phaser code-split (1.2MB chunk) | 2026-10-28 |
+| TypeScript | `tsc -b` | Pass — all game scenes type-check | 2026-10-28 |
+
 ## Manual Tests Pending
-- Open `http://localhost:5173` in browser, verify all pages render.
-- Test mobile responsive design (phone or dev tools).
-- Test all navigation links (header, footer, game card → detail).
-- Verify game detail page loads for `/juego/atrapa-mi-corazon`.
-- Verify 404 page for invalid routes.
-- Verify privacy and terms pages.
+- Play `/demo/atrapa-mi-corazon` on desktop: arrow keys, P pause, M mute.
+- Play on mobile: touch controls, scaling.
+- Verify: heart collection (10/10), obstacle collisions, victory screen, dedication, replay.
+- Verify all Phase 2 pages still work (no regressions).

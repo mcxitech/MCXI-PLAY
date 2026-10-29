@@ -1,0 +1,295 @@
+# MCXI Play — Master Checklist
+
+## FASE 0 — Preparación del Proyecto
+**Responsable: Claude Code**
+
+- [x] Revisar el directorio actual.
+- [x] Crear proyecto React + Vite + TypeScript.
+- [x] Configurar Tailwind CSS.
+- [x] Configurar Phaser 3.
+- [x] Preparar estructura del backend de Cloudflare.
+- [x] Configurar TypeScript estricto.
+- [x] Configurar ESLint.
+- [x] Crear `.gitignore`.
+- [x] Crear `.env.example` sin credenciales reales.
+- [x] Crear estructura de documentación.
+- [x] Crear `CLAUDE.md` y `AGENTS.md`.
+- [x] Crear checklist persistente.
+- [x] Configurar scripts de desarrollo y compilación.
+- [ ] Ejecutar compilación inicial.
+- [ ] Inicializar Git si todavía no existe.
+- [ ] Crear commit inicial.
+
+---
+
+## FASE 1 — Producto y Arquitectura
+**Responsable: Claude Code | Apoyo opcional: Kimi gratuito**
+
+- [ ] Definir alcance comercial del MVP.
+- [ ] Definir el flujo del visitante.
+- [ ] Definir el flujo del comprador.
+- [ ] Definir el flujo del destinatario.
+- [ ] Definir el flujo del administrador.
+- [ ] Diseñar el modelo de plantillas reutilizables.
+- [ ] Diseñar la estructura de pedidos.
+- [ ] Diseñar la estructura de juegos personalizados.
+- [ ] Diseñar los permisos y accesos.
+- [ ] Diseñar la estrategia de exportación ZIP.
+- [ ] Definir rutas públicas y privadas.
+- [ ] Crear diagrama sencillo de arquitectura.
+- [ ] Registrar decisiones técnicas.
+
+---
+
+## FASE 2 — Web Principal y Catálogo
+**Responsable: Claude Code**
+
+- [ ] Crear layout principal.
+- [ ] Diseñar encabezado MCXI Play.
+- [ ] Crear identidad visual inicial.
+- [ ] Crear hero comercial.
+- [ ] Crear sección "Cómo funciona".
+- [ ] Crear catálogo de juegos.
+- [ ] Crear tarjetas reutilizables.
+- [ ] Crear página individual de videojuego.
+- [ ] Mostrar precio en MXN.
+- [ ] Crear botones de demostración.
+- [ ] Crear navegación adaptable a móviles.
+- [ ] Crear footer.
+- [ ] Agregar páginas base de privacidad y condiciones.
+- [ ] Crear recursos provisionales originales.
+- [ ] Verificar diseño móvil.
+- [ ] Ejecutar build.
+
+---
+
+## FASE 3 — Primer Videojuego: "Atrapa mi corazón"
+**Responsable: Claude Code**
+
+- [ ] Crear escena de carga.
+- [ ] Crear escena principal.
+- [ ] Crear personaje original mediante Phaser Graphics o SVG.
+- [ ] Implementar movimiento.
+- [ ] Implementar controles de teclado.
+- [ ] Implementar controles táctiles.
+- [ ] Implementar corazones coleccionables.
+- [ ] Implementar dos obstáculos sencillos.
+- [ ] Implementar colisiones.
+- [ ] Implementar contador.
+- [ ] Implementar condiciones de victoria.
+- [ ] Crear pantalla final.
+- [ ] Crear botón para volver a jugar.
+- [ ] Agregar pausa.
+- [ ] Agregar sonido opcional.
+- [ ] Verificar rendimiento.
+- [ ] Verificar escalado.
+- [ ] Corregir errores críticos.
+
+---
+
+## FASE 4 — Personalizador y Vista Previa
+**Responsable: Claude Code**
+
+- [ ] Crear formulario de personalización.
+- [ ] Agregar nombre del destinatario.
+- [ ] Agregar nombre del remitente.
+- [ ] Agregar dedicatoria.
+- [ ] Agregar elección de temática.
+- [ ] Agregar selección de colores.
+- [ ] Crear configuración tipada del juego.
+- [ ] Aplicar cambios al motor sin duplicarlo.
+- [ ] Crear vista previa.
+- [ ] Validar límites de caracteres.
+- [ ] Evitar HTML o scripts de usuarios.
+- [ ] Distinguir demostración de juego comprado.
+- [ ] Preparar resumen antes de solicitar compra.
+- [ ] Probar personalizaciones distintas.
+
+---
+
+## FASE 5 — Base de Datos y API
+**Responsable: Claude Code**
+
+- [ ] Configurar Cloudflare D1.
+- [ ] Crear migraciones SQL.
+- [ ] Crear tabla de plantillas.
+- [ ] Crear tabla de versiones de plantilla.
+- [ ] Crear tabla de compradores.
+- [ ] Crear tabla de pedidos.
+- [ ] Crear tabla de regalos personalizados.
+- [ ] Crear registros de accesos cuando sean necesarios.
+- [ ] Crear registros mínimos de auditoría.
+- [ ] Crear repositorios de acceso a datos.
+- [ ] Crear servicios de negocio.
+- [ ] Crear endpoints públicos necesarios.
+- [ ] Validar entradas en el servidor.
+- [ ] Implementar restricciones e índices.
+- [ ] Probar persistencia de pedidos.
+- [ ] Probar que no se exponen datos de otros clientes.
+
+---
+
+## FASE 6 — Dashboard Administrativo
+**Responsable: Claude Code | Revisión: Codex**
+
+- [ ] Implementar autenticación administrativa segura.
+- [ ] Proteger APIs administrativas del lado del servidor.
+- [ ] Crear dashboard principal.
+- [ ] Mostrar pedidos.
+- [ ] Mostrar compradores.
+- [ ] Mostrar juegos vendidos.
+- [ ] Mostrar estados de pago.
+- [ ] Crear filtros y búsqueda.
+- [ ] Crear editor de precios.
+- [ ] Crear editor de configuración de plantillas.
+- [ ] Crear activación y desactivación de plantillas.
+- [ ] Crear estadísticas derivadas de datos reales.
+- [ ] Crear registro de cambios importantes.
+- [ ] Implementar cierre de sesión.
+- [ ] Probar accesos no autorizados.
+- [ ] Preparar auditoría de Codex.
+
+---
+
+## FASE 7 — Pedidos, Activación y Enlaces
+**Responsable: Claude Code**
+
+- [ ] Crear formulario para solicitar compra.
+- [ ] Generar número de pedido.
+- [ ] Registrar pedido pendiente.
+- [ ] Mostrar instrucciones de pago.
+- [ ] Permitir confirmar manualmente el pago desde el dashboard.
+- [ ] Registrar fecha y estado de pago.
+- [ ] Activar regalo solamente desde una operación autorizada.
+- [ ] Generar identificador público aleatorio.
+- [ ] Crear enlace exclusivo del destinatario.
+- [ ] Crear token privado de gestión del comprador.
+- [ ] Separar los permisos de ambos enlaces.
+- [ ] Implementar revocación de acceso privado.
+- [ ] Crear página del destinatario.
+- [ ] Crear página de gestión del comprador.
+- [ ] Impedir el acceso a regalos pendientes.
+- [ ] Probar múltiples compras independientes.
+
+---
+
+## FASE 8 — Exportación Individual
+**Responsable: Claude Code**
+
+- [ ] Separar motor de juego y configuración.
+- [ ] Preparar compilación independiente del videojuego.
+- [ ] Incluir datos específicos de un comprador.
+- [ ] Incluir imágenes, audio y estilos necesarios.
+- [ ] Crear exportador ZIP.
+- [ ] Incorporar exportación al dashboard.
+- [ ] Permitir descarga autorizada al comprador.
+- [ ] Crear README para el destinatario.
+- [ ] Crear documento de licencia de uso personal.
+- [ ] Evitar incluir código fuente administrativo.
+- [ ] Evitar incluir información de otros compradores.
+- [ ] Probar funcionamiento sin D1.
+- [ ] Probar funcionamiento sin APIs de MCXI.
+- [ ] Comprobar funcionamiento con conexión y sin conexión cuando sea técnicamente viable.
+- [ ] Documentar cómo alojar el juego fuera de MCXI.
+
+---
+
+## FASE 9 — Seguridad y Calidad
+**Responsable auditor: Codex | Correcciones: Claude Code**
+
+- [ ] Revisar autenticación administrativa.
+- [ ] Revisar autorización en endpoints.
+- [ ] Revisar tokens de compradores.
+- [ ] Revisar enlaces de destinatarios.
+- [ ] Revisar validación de pedidos.
+- [ ] Revisar posibilidad de activar pagos sin permiso.
+- [ ] Revisar XSS.
+- [ ] Revisar inyección SQL.
+- [ ] Revisar seguridad de cookies y sesiones.
+- [ ] Revisar filtración de datos.
+- [ ] Revisar secretos y variables de entorno.
+- [ ] Revisar exportaciones ZIP.
+- [ ] Revisar fallos de concurrencia en activación.
+- [ ] Crear pruebas de regresión.
+- [ ] Corregir problemas críticos y altos.
+- [ ] Ejecutar build final.
+
+---
+
+## FASE 10 — Publicación en Cloudflare
+**Responsable: Claude Code | Pruebas visuales: Antigravity**
+
+- [ ] Configurar Wrangler.
+- [ ] Crear entorno de producción.
+- [ ] Configurar bindings D1.
+- [ ] Configurar secretos de producción.
+- [ ] Ejecutar migraciones.
+- [ ] Compilar frontend y backend.
+- [ ] Desplegar en Cloudflare.
+- [ ] Verificar URL gratuita real.
+- [ ] Confirmar funcionamiento del catálogo.
+- [ ] Confirmar funcionamiento del juego.
+- [ ] Confirmar personalización.
+- [ ] Confirmar creación de pedido.
+- [ ] Confirmar acceso administrativo.
+- [ ] Confirmar activación de pago manual.
+- [ ] Confirmar acceso del comprador.
+- [ ] Confirmar acceso del destinatario.
+- [ ] Confirmar exportación ZIP.
+- [ ] Comprobar privacidad de datos.
+- [ ] Probar en celular.
+- [ ] Solicitar revisión visual a Antigravity.
+- [ ] Corregir problemas críticos.
+- [ ] Documentar despliegue y recuperación.
+
+---
+
+## FASE 11 — Lanzamiento Comercial
+**Responsables: Kimi gratuito + Gemini gratuito | Claude solo para cambios técnicos**
+
+- [ ] Preparar nombre comercial de la primera plantilla.
+- [ ] Preparar descripción atractiva.
+- [ ] Definir precio inicial configurable.
+- [ ] Capturar imágenes reales del videojuego.
+- [ ] Grabar video corto de demostración.
+- [ ] Preparar anuncio de Facebook.
+- [ ] Preparar publicación de Instagram.
+- [ ] Preparar mensaje para WhatsApp.
+- [ ] Preparar respuestas a preguntas frecuentes.
+- [ ] Revisar precios y condiciones comerciales.
+- [ ] Revisar aviso de privacidad.
+- [ ] Probar una compra completa.
+- [ ] Publicar anuncios orgánicos.
+- [ ] Registrar consultas recibidas.
+- [ ] Medir solicitudes y compras reales.
+- [ ] Documentar mejoras sugeridas por clientes.
+
+---
+
+## FASE 12 — Segunda Plantilla: "Encuentra tu sorpresa"
+**Responsable: Claude Code**
+
+- [ ] Reutilizar sistema de pedidos.
+- [ ] Reutilizar personalizador.
+- [ ] Reutilizar sistema de enlaces.
+- [ ] Reutilizar dashboard.
+- [ ] Reutilizar exportador.
+- [ ] Implementar nueva mecánica.
+- [ ] Probar compatibilidad.
+- [ ] Agregar al catálogo.
+
+---
+
+## FASE 13 — Pagos Automáticos
+**Responsable: Claude Code | Auditoría: Codex**
+
+- [ ] Evaluar requisitos actuales de Mercado Pago.
+- [ ] Implementar Checkout oficial.
+- [ ] Implementar Webhooks verificados.
+- [ ] Comprobar monto, moneda y pedido.
+- [ ] Evitar pagos duplicados.
+- [ ] Activar automáticamente regalos pagados.
+- [ ] Probar pagos rechazados.
+- [ ] Probar reembolsos.
+- [ ] Auditar seguridad.
+- [ ] Documentar operación.

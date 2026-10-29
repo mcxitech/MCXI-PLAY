@@ -232,27 +232,49 @@ export default function CustomizePage() {
 
       {/* Step 2: Preview */}
       {step === 'preview' && (
-        <div>
-          <p className="text-purple-300 text-center mb-4 text-sm">
-            Así se verá el juego para <strong className="text-white">{gameConfig.recipientName}</strong>.
-            Esta es una vista previa — el juego comprado tendrá un enlace exclusivo.
-          </p>
-          <PhaserGame key={previewKey} config={gameConfig} />
-          <div className="flex justify-center gap-4 mt-6">
-            <button
-              type="button"
-              onClick={() => setStep('form')}
-              className="border border-purple-600 text-purple-300 hover:bg-purple-900/30 font-semibold px-6 py-2.5 rounded-xl transition-colors"
-            >
-              Editar
-            </button>
-            <button
-              type="button"
-              onClick={() => setStep('summary')}
-              className="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-6 py-2.5 rounded-xl transition-colors"
-            >
-              Continuar a resumen
-            </button>
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 items-start">
+          <div className="w-full lg:w-auto lg:shrink-0 lg:h-[calc(100vh-12rem)] lg:aspect-[2/3]">
+            <PhaserGame key={previewKey} config={gameConfig} className="w-full h-full max-w-[400px] mx-auto lg:mx-0" />
+          </div>
+          <div className="flex-1 min-w-0 lg:py-4 space-y-4">
+            <p className="text-purple-300 text-sm">
+              Así se verá el juego para <strong className="text-white">{gameConfig.recipientName}</strong>.
+              Esta es una vista previa — el juego comprado tendrá un enlace exclusivo.
+            </p>
+            <div className="bg-slate-800/60 border border-purple-900/30 rounded-xl p-4">
+              <h3 className="text-white font-semibold mb-2 text-sm">Tu personalización:</h3>
+              <dl className="space-y-1.5 text-sm">
+                <ConfigRow label="Para" value={gameConfig.recipientName} />
+                <ConfigRow label="De" value={gameConfig.senderName} />
+                <ConfigRow label="Dedicatoria" value={`"${gameConfig.dedication}"`} />
+                <ConfigRow label="Temática" value={THEMES.find((t) => t.value === theme)?.label ?? theme} />
+                <ConfigRow
+                  label="Colores"
+                  value={
+                    <span className="flex items-center gap-2">
+                      <span className="w-4 h-4 rounded-full inline-block" style={{ background: primaryColor }} />
+                      <span className="w-4 h-4 rounded-full inline-block" style={{ background: secondaryColor }} />
+                    </span>
+                  }
+                />
+              </dl>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={() => setStep('form')}
+                className="border border-purple-600 text-purple-300 hover:bg-purple-900/30 font-semibold px-6 py-2.5 rounded-xl transition-colors"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep('summary')}
+                className="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-6 py-2.5 rounded-xl transition-colors"
+              >
+                Continuar a resumen
+              </button>
+            </div>
           </div>
         </div>
       )}

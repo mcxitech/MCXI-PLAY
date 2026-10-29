@@ -34,7 +34,7 @@ export default function PhaserGame({ config, className }: Props) {
   return (
     <div
       ref={containerRef}
-      className={`w-full max-w-[400px] aspect-[2/3] mx-auto rounded-xl overflow-hidden ${className ?? ''}`}
+      className={`aspect-[2/3] rounded-xl overflow-hidden ${className ?? ''}`}
     />
   )
 }

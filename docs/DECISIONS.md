@@ -52,6 +52,16 @@
 **Alternatives:** Server-side rendering, code generation per gift.
 **Reason:** One build artifact serves all gifts. ZIP export is just: bundle + config + assets + wrapper HTML. No per-gift compilation needed.
 
+## D011 — React Router for SPA navigation
+**Date:** 2026-10-28
+**Decision:** Use `react-router-dom` with `BrowserRouter` for client-side routing.
+**Reason:** SPA needs multiple pages (home, game detail, legal, admin) without full page reloads. Standard choice for React apps deployed as static assets on Cloudflare.
+
+## D012 — Static game catalog in constants.ts for MVP
+**Date:** 2026-10-28
+**Decision:** Game templates defined as a TypeScript array in `src/lib/constants.ts` for Phase 2. Will be replaced by D1 database queries in Phase 5.
+**Reason:** Enables building the full frontend without the backend. Data shape matches the planned `templates` table.
+
 ## D004 — Monorepo-lite structure
 **Date:** 2026-10-28
 **Decision:** Keep frontend (`src/`) and worker (`worker/`) in the same repo with separate tsconfigs.

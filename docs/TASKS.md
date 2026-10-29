@@ -44,22 +44,22 @@
 ## FASE 2 — Web Principal y Catálogo
 **Responsable: Claude Code**
 
-- [ ] Crear layout principal.
-- [ ] Diseñar encabezado MCXI Play.
-- [ ] Crear identidad visual inicial.
-- [ ] Crear hero comercial.
-- [ ] Crear sección "Cómo funciona".
-- [ ] Crear catálogo de juegos.
-- [ ] Crear tarjetas reutilizables.
-- [ ] Crear página individual de videojuego.
-- [ ] Mostrar precio en MXN.
-- [ ] Crear botones de demostración.
-- [ ] Crear navegación adaptable a móviles.
-- [ ] Crear footer.
-- [ ] Agregar páginas base de privacidad y condiciones.
-- [ ] Crear recursos provisionales originales.
+- [x] Crear layout principal.
+- [x] Diseñar encabezado MCXI Play.
+- [x] Crear identidad visual inicial.
+- [x] Crear hero comercial.
+- [x] Crear sección "Cómo funciona".
+- [x] Crear catálogo de juegos.
+- [x] Crear tarjetas reutilizables.
+- [x] Crear página individual de videojuego.
+- [x] Mostrar precio en MXN.
+- [x] Crear botones de demostración.
+- [x] Crear navegación adaptable a móviles.
+- [x] Crear footer.
+- [x] Agregar páginas base de privacidad y condiciones.
+- [x] Crear recursos provisionales originales.
 - [ ] Verificar diseño móvil.
-- [ ] Ejecutar build.
+- [x] Ejecutar build.
 
 ---
 

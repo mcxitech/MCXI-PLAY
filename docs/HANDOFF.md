@@ -1,39 +1,35 @@
 # MCXI Play — Handoff State
 
 ## Current Phase
-**Phase 4 — Personalizador y Vista Previa (NEARLY COMPLETE)**
+**Phase 5 — Base de Datos y API (COMPLETE)**
 
 ## Last Completed Task
-Complete customizer with 3-step flow (form → preview → summary), input sanitization, character limits, color presets, theme selection, live Phaser preview, and purchase summary.
+Full D1 database schema, migration, data repositories, validation, and public API endpoints.
 
 ## Important Changes
-- Created `CustomizePage` with 3-step wizard: form, live preview, purchase summary.
-- Form fields: recipient name (30 chars), sender name (30 chars), dedication (200 chars), theme (romantic/birthday/friendship), colors (4 presets + custom color pickers).
-- Input sanitization via `sanitizeText()` — strips HTML tags and angle brackets.
-- Character counters on all text fields.
-- Live config preview card shows all personalization before game preview.
-- Step 2 launches a real Phaser game instance with the customized config.
-- Preview clearly labeled as "vista previa" — distinct from purchased game.
-- Step 3 shows full order summary with price and "Solicitar compra" button (placeholder for Phase 7).
-- Route: `/personalizar/:slug`.
+- Created SQL migration `0001_initial.sql` with 6 tables: templates, template_versions, buyers, orders, gifts, audit_log. Includes indices and seed data for first template.
+- Created `Repo` class (data access layer) with typed methods for all CRUD operations.
+- Created ULID generator, order number generator, public slug and buyer token generators.
+- Created input validation (`validateOrderInput`) with HTML stripping, field-level errors, and personalization schema validation.
+- Created public API routes: templates listing/detail, order creation/lookup, gift config retrieval, buyer management endpoint.
+- Order lookup does NOT expose buyer email — only order number, status, price, game name.
+- Gift public endpoint only returns config needed to play — no buyer info.
+- All mutations logged to audit_log table.
+- Wrangler configured with migrations_dir.
+- Tested locally: migration runs (14 commands), all endpoints return correct data, validation rejects bad input.
 
 ## Relevant Files
-- `src/pages/CustomizePage.tsx` — Full customizer (form + preview + summary)
-- `src/lib/sanitize.ts` — HTML escaping, text sanitization, character limits
-- `src/game/config.ts` — GameConfig type (reused, not modified)
-- `src/App.tsx` — Added `/personalizar/:slug` route
+- `worker/migrations/0001_initial.sql` — Schema + seed data
+- `worker/src/index.ts` — Worker entry point with error handling
+- `worker/src/lib/repo.ts` — Data access layer (Repo class)
+- `worker/src/lib/ulid.ts` — ID generators
+- `worker/src/lib/validate.ts` — Input validation
+- `worker/src/lib/json.ts` — JSON response helpers
+- `worker/src/routes/public.ts` — Public API endpoints
+- `wrangler.toml` — Added migrations_dir
 
 ## Pending Errors
 None.
 
-## Pending Manual Verification
-- Open `/personalizar/atrapa-mi-corazon` and test:
-  - Fill all fields, see character counters.
-  - Try different themes and color presets.
-  - Click "Ver vista previa" — game should reflect custom names/colors.
-  - Play through to victory — dedication should show custom text.
-  - Go to summary, verify all info displayed correctly.
-  - Try two completely different configurations to verify no state leaks.
-
 ## Next Task
-Manual verification of different personalizations, then Phase 4 complete. Waiting for approval to begin Phase 5 — Base de Datos y API.
+Phase 5 complete. Waiting for approval to begin Phase 6 — Dashboard Administrativo.

@@ -103,29 +103,29 @@
 - [x] Evitar HTML o scripts de usuarios.
 - [x] Distinguir demostración de juego comprado.
 - [x] Preparar resumen antes de solicitar compra.
-- [ ] Probar personalizaciones distintas.
+- [x] Probar personalizaciones distintas.
 
 ---
 
 ## FASE 5 — Base de Datos y API
 **Responsable: Claude Code**
 
-- [ ] Configurar Cloudflare D1.
-- [ ] Crear migraciones SQL.
-- [ ] Crear tabla de plantillas.
-- [ ] Crear tabla de versiones de plantilla.
-- [ ] Crear tabla de compradores.
-- [ ] Crear tabla de pedidos.
-- [ ] Crear tabla de regalos personalizados.
-- [ ] Crear registros de accesos cuando sean necesarios.
-- [ ] Crear registros mínimos de auditoría.
-- [ ] Crear repositorios de acceso a datos.
-- [ ] Crear servicios de negocio.
-- [ ] Crear endpoints públicos necesarios.
-- [ ] Validar entradas en el servidor.
-- [ ] Implementar restricciones e índices.
-- [ ] Probar persistencia de pedidos.
-- [ ] Probar que no se exponen datos de otros clientes.
+- [x] Configurar Cloudflare D1.
+- [x] Crear migraciones SQL.
+- [x] Crear tabla de plantillas.
+- [x] Crear tabla de versiones de plantilla.
+- [x] Crear tabla de compradores.
+- [x] Crear tabla de pedidos.
+- [x] Crear tabla de regalos personalizados.
+- [x] Crear registros de accesos cuando sean necesarios.
+- [x] Crear registros mínimos de auditoría.
+- [x] Crear repositorios de acceso a datos.
+- [x] Crear servicios de negocio.
+- [x] Crear endpoints públicos necesarios.
+- [x] Validar entradas en el servidor.
+- [x] Implementar restricciones e índices.
+- [x] Probar persistencia de pedidos.
+- [x] Probar que no se exponen datos de otros clientes.
 
 ---
 

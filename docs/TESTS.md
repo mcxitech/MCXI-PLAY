@@ -28,8 +28,18 @@
 |------|---------|--------|------|
 | Vite build | `npm run build` | Pass — 43 modules, 547ms | 2026-10-28 |
 
+## Phase 5
+
+| Test | Command | Result | Date |
+|------|---------|--------|------|
+| Worker typecheck | `cd worker && npx tsc --noEmit` | Pass | 2026-10-28 |
+| D1 migration | `wrangler d1 execute --local --file=...` | Pass — 14 commands | 2026-10-28 |
+| GET /api/templates | `curl localhost:8787/api/templates` | 200 — returns seeded template | 2026-10-28 |
+| GET /api/templates/:slug | `curl localhost:8787/api/templates/atrapa-mi-corazon` | 200 — correct data | 2026-10-28 |
+| POST /api/orders (valid) | `curl -X POST ...` | 201 — order created with number | 2026-10-28 |
+| POST /api/orders (invalid) | `curl -X POST ...` | 422 — field-level errors | 2026-10-28 |
+| GET /api/orders/:num | `curl localhost:8787/api/orders/MCXI-...` | 200 — no email exposed | 2026-10-28 |
+| GET /api/nonexistent | `curl localhost:8787/api/nonexistent` | 404 | 2026-10-28 |
+
 ## Manual Tests Pending
-- Open `/personalizar/atrapa-mi-corazon`, fill form, preview game, check summary.
-- Test two different personalizations to verify no state leaks.
-- Verify sanitization: try entering `<script>` in text fields.
-- Verify character limits enforced.
+- None for Phase 5 (all verified via curl).

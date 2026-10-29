@@ -9,3 +9,4 @@ directory = "dist"
 binding = "DB"
 database_name = "mcxi-play-db"
 database_id = "" # Set after running: npx wrangler d1 create mcxi-play-db
+migrations_dir = "worker/migrations"

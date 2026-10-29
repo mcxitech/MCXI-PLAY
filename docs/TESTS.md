@@ -22,8 +22,14 @@
 | Vite build | `npm run build` | Pass — 41 modules, Phaser code-split (1.2MB chunk) | 2026-10-28 |
 | TypeScript | `tsc -b` | Pass — all game scenes type-check | 2026-10-28 |
 
+## Phase 4
+
+| Test | Command | Result | Date |
+|------|---------|--------|------|
+| Vite build | `npm run build` | Pass — 43 modules, 547ms | 2026-10-28 |
+
 ## Manual Tests Pending
-- Play `/demo/atrapa-mi-corazon` on desktop: arrow keys, P pause, M mute.
-- Play on mobile: touch controls, scaling.
-- Verify: heart collection (10/10), obstacle collisions, victory screen, dedication, replay.
-- Verify all Phase 2 pages still work (no regressions).
+- Open `/personalizar/atrapa-mi-corazon`, fill form, preview game, check summary.
+- Test two different personalizations to verify no state leaks.
+- Verify sanitization: try entering `<script>` in text fields.
+- Verify character limits enforced.

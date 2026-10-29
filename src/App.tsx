@@ -5,6 +5,7 @@ import GameDetailPage from '@/pages/GameDetailPage'
 import PrivacyPage from '@/pages/PrivacyPage'
 import TermsPage from '@/pages/TermsPage'
 import DemoPage from '@/pages/DemoPage'
+import CustomizePage from '@/pages/CustomizePage'
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
           <Route index element={<HomePage />} />
           <Route path="juego/:slug" element={<GameDetailPage />} />
           <Route path="demo/:slug" element={<DemoPage />} />
+          <Route path="personalizar/:slug" element={<CustomizePage />} />
           <Route path="privacidad" element={<PrivacyPage />} />
           <Route path="condiciones" element={<TermsPage />} />
           <Route

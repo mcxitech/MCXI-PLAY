@@ -83,26 +83,26 @@
 - [x] Agregar sonido opcional.
 - [x] Verificar rendimiento.
 - [x] Verificar escalado.
-- [ ] Corregir errores críticos.
+- [x] Corregir errores críticos.
 
 ---
 
 ## FASE 4 — Personalizador y Vista Previa
 **Responsable: Claude Code**
 
-- [ ] Crear formulario de personalización.
-- [ ] Agregar nombre del destinatario.
-- [ ] Agregar nombre del remitente.
-- [ ] Agregar dedicatoria.
-- [ ] Agregar elección de temática.
-- [ ] Agregar selección de colores.
-- [ ] Crear configuración tipada del juego.
-- [ ] Aplicar cambios al motor sin duplicarlo.
-- [ ] Crear vista previa.
-- [ ] Validar límites de caracteres.
-- [ ] Evitar HTML o scripts de usuarios.
-- [ ] Distinguir demostración de juego comprado.
-- [ ] Preparar resumen antes de solicitar compra.
+- [x] Crear formulario de personalización.
+- [x] Agregar nombre del destinatario.
+- [x] Agregar nombre del remitente.
+- [x] Agregar dedicatoria.
+- [x] Agregar elección de temática.
+- [x] Agregar selección de colores.
+- [x] Crear configuración tipada del juego.
+- [x] Aplicar cambios al motor sin duplicarlo.
+- [x] Crear vista previa.
+- [x] Validar límites de caracteres.
+- [x] Evitar HTML o scripts de usuarios.
+- [x] Distinguir demostración de juego comprado.
+- [x] Preparar resumen antes de solicitar compra.
 - [ ] Probar personalizaciones distintas.
 
 ---

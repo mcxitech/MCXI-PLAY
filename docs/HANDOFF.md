@@ -1,40 +1,39 @@
 # MCXI Play — Handoff State
 
 ## Current Phase
-**Phase 3 — Primer Videojuego "Atrapa mi corazón" (NEARLY COMPLETE)**
+**Phase 4 — Personalizador y Vista Previa (NEARLY COMPLETE)**
 
 ## Last Completed Task
-Full Phaser 3 game implementation with all scenes, controls, and React integration.
+Complete customizer with 3-step flow (form → preview → summary), input sanitization, character limits, color presets, theme selection, live Phaser preview, and purchase summary.
 
 ## Important Changes
-- Created `BootScene` — loading screen with animated progress bar.
-- Created `MainScene` — core gameplay: player moves with keyboard/touch, collects 10 hearts, avoids 4 moving obstacles (stars and squares). Heart counter, pause (P key or button), sound toggle (M key). Collision bounce-back on obstacles.
-- Created `VictoryScene` — shows recipient name, dedication message, sender name, floating hearts, and "play again" button.
-- Created `GameConfig` type and `DEFAULT_CONFIG` — typed personalization data.
-- Created `PhaserGame` React component — lazy-loads Phaser via dynamic import, mounts/destroys cleanly.
-- Created `DemoPage` — plays the game with default config, links to customizer.
-- Wired demo button on `GameDetailPage` to `/demo/:slug`.
-- Game uses `Phaser.Scale.FIT` + `CENTER_BOTH` for responsive scaling.
-- Phaser is code-split (1.2MB chunk loads only when game is played).
-- Programmatic sound generation (sine wave) — no audio files needed.
-- All graphics are Phaser Graphics primitives — no external images needed.
+- Created `CustomizePage` with 3-step wizard: form, live preview, purchase summary.
+- Form fields: recipient name (30 chars), sender name (30 chars), dedication (200 chars), theme (romantic/birthday/friendship), colors (4 presets + custom color pickers).
+- Input sanitization via `sanitizeText()` — strips HTML tags and angle brackets.
+- Character counters on all text fields.
+- Live config preview card shows all personalization before game preview.
+- Step 2 launches a real Phaser game instance with the customized config.
+- Preview clearly labeled as "vista previa" — distinct from purchased game.
+- Step 3 shows full order summary with price and "Solicitar compra" button (placeholder for Phase 7).
+- Route: `/personalizar/:slug`.
 
 ## Relevant Files
-- `src/game/config.ts` — GameConfig type, DEFAULT_CONFIG, hexToNumber
-- `src/game/BootScene.ts` — Loading screen
-- `src/game/MainScene.ts` — Core gameplay
-- `src/game/VictoryScene.ts` — Win screen with dedication
-- `src/game/createGame.ts` — Phaser.Game factory
-- `src/components/PhaserGame.tsx` — React wrapper with lazy loading
-- `src/pages/DemoPage.tsx` — Demo play page
+- `src/pages/CustomizePage.tsx` — Full customizer (form + preview + summary)
+- `src/lib/sanitize.ts` — HTML escaping, text sanitization, character limits
+- `src/game/config.ts` — GameConfig type (reused, not modified)
+- `src/App.tsx` — Added `/personalizar/:slug` route
 
 ## Pending Errors
-None known. Build passes.
+None.
 
 ## Pending Manual Verification
-- Play the game at `/demo/atrapa-mi-corazon` on desktop and mobile.
-- Verify: player movement, heart collection, obstacle collisions, score counter, victory screen, dedication display, replay button, pause, sound.
-- If critical bugs found, mark them for the "Corregir errores críticos" task.
+- Open `/personalizar/atrapa-mi-corazon` and test:
+  - Fill all fields, see character counters.
+  - Try different themes and color presets.
+  - Click "Ver vista previa" — game should reflect custom names/colors.
+  - Play through to victory — dedication should show custom text.
+  - Go to summary, verify all info displayed correctly.
+  - Try two completely different configurations to verify no state leaks.
 
 ## Next Task
-Manual play-testing, then Phase 3 complete. Waiting for approval to begin Phase 4 — Personalizador y Vista Previa.
+Manual verification of different personalizations, then Phase 4 complete. Waiting for approval to begin Phase 5 — Base de Datos y API.

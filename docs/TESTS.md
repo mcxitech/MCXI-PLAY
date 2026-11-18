@@ -61,5 +61,21 @@
 | GET /api/admin/audit | `curl .../admin/audit` | 200 — action log | 2026-10-29 |
 | POST /api/admin/logout | `curl -X POST .../logout` | 200 — cookie cleared | 2026-10-29 |
 
+## Phase 7
+
+| Test | Command | Result | Date |
+|------|---------|--------|------|
+| Full build | `npm run build` | Pass — 54 modules | 2026-11-17 |
+| Worker typecheck | `cd worker && npx tsc --noEmit` | Pass | 2026-11-17 |
+| POST /api/orders | `curl -X POST ...` | 201 — order created | 2026-11-17 |
+| GET /api/orders/:num (pending) | `curl ...` | 200 — no gift links | 2026-11-17 |
+| Admin pay + activate | `curl -X PATCH ...` | 200 — full flow works | 2026-11-17 |
+| GET /api/orders/:num (activated) | `curl ...` | 200 — giftSlug + buyerToken | 2026-11-17 |
+| GET /api/gifts/:slug | `curl ...` | 200 — personalized config, play count | 2026-11-17 |
+| GET /api/gifts/manage/:token | `curl ...` | 200 — full gift info | 2026-11-17 |
+| PATCH .../deactivate | `curl -X PATCH ...` | 200 — gift deactivated | 2026-11-17 |
+| GET /api/gifts/:slug (deactivated) | `curl ...` | 404 — blocked | 2026-11-17 |
+| Multiple orders | Two independent orders | Both work independently | 2026-11-17 |
+
 ## Manual Tests Pending
-- None for Phase 6 (all verified via curl).
+- None for Phase 7 (all verified via curl).

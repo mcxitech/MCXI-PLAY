@@ -7,6 +7,9 @@ import PrivacyPage from '@/pages/PrivacyPage'
 import TermsPage from '@/pages/TermsPage'
 import DemoPage from '@/pages/DemoPage'
 import CustomizePage from '@/pages/CustomizePage'
+import OrderConfirmationPage from '@/pages/OrderConfirmationPage'
+import GiftPlayPage from '@/pages/GiftPlayPage'
+import BuyerManagePage from '@/pages/BuyerManagePage'
 import AdminLoginPage from '@/pages/admin/AdminLoginPage'
 import AdminDashboard from '@/pages/admin/AdminDashboard'
 import AdminOrders from '@/pages/admin/AdminOrders'
@@ -23,6 +26,9 @@ function App() {
           <Route path="juego/:slug" element={<GameDetailPage />} />
           <Route path="demo/:slug" element={<DemoPage />} />
           <Route path="personalizar/:slug" element={<CustomizePage />} />
+          <Route path="pedido/:orderNumber" element={<OrderConfirmationPage />} />
+          <Route path="regalo/:publicSlug" element={<GiftPlayPage />} />
+          <Route path="mi-regalo/:buyerToken" element={<BuyerManagePage />} />
           <Route path="privacidad" element={<PrivacyPage />} />
           <Route path="condiciones" element={<TermsPage />} />
           <Route

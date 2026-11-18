@@ -130,5 +130,17 @@ export async function handlePublicRoutes(
     })
   }
 
+  // PATCH /api/gifts/manage/:buyerToken/deactivate
+  const deactivateMatch = pathname.match(/^\/api\/gifts\/manage\/([a-zA-Z0-9]+)\/deactivate$/)
+  if (method === 'PATCH' && deactivateMatch) {
+    const gift = await repo.getGiftByBuyerToken(deactivateMatch[1]!)
+    if (!gift) return jsonError('Regalo no encontrado', 404)
+    if (!gift.active) return jsonError('El regalo ya está desactivado', 400)
+
+    await repo.deactivateGift(gift.id)
+    await repo.auditLog('gift.deactivated', 'gift', gift.id, 'buyer')
+    return json({ ok: true })
+  }
+
   return null
 }

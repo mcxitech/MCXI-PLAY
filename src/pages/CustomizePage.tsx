@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import PhaserGame from '@/components/PhaserGame'
 import { GAME_TEMPLATES, formatPriceMXN } from '@/lib/constants'
 import { sanitizeText, LIMITS } from '@/lib/sanitize'
@@ -33,6 +33,11 @@ export default function CustomizePage() {
   const [secondaryColor, setSecondaryColor] = useState('#9c27b0')
   const [step, setStep] = useState<Step>('form')
   const [previewKey, setPreviewKey] = useState(0)
+  const [buyerName, setBuyerName] = useState('')
+  const [buyerEmail, setBuyerEmail] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+  const navigate = useNavigate()
 
   const gameConfig = useMemo<GameConfig>(
     () => ({
@@ -279,7 +284,7 @@ export default function CustomizePage() {
         </div>
       )}
 
-      {/* Step 3: Summary */}
+      {/* Step 3: Summary + Buyer Info */}
       {step === 'summary' && (
         <div className="max-w-lg mx-auto">
           <div className="bg-slate-800/60 border border-purple-900/30 rounded-xl p-6 space-y-4">
@@ -304,26 +309,85 @@ export default function CustomizePage() {
               <span className="text-purple-300">Total</span>
               <span className="text-2xl font-bold text-purple-400">{formatPriceMXN(game.priceMxn)}</span>
             </div>
+
+            <div className="border-t border-purple-900/30 pt-4 space-y-3">
+              <h3 className="text-white font-semibold text-sm">Tus datos de comprador</h3>
+              <Field
+                label="Tu nombre"
+                value={buyerName}
+                onChange={v => setBuyerName(sanitizeText(v, 60))}
+                maxLength={60}
+                placeholder="Nombre completo"
+                required
+              />
+              <div>
+                <label className="block text-sm font-medium text-purple-200 mb-1">
+                  Tu email
+                </label>
+                <input
+                  type="email"
+                  value={buyerEmail}
+                  onChange={e => setBuyerEmail(e.target.value)}
+                  placeholder="correo@ejemplo.com"
+                  required
+                  className="w-full bg-slate-800 border border-purple-900/50 rounded-lg px-3 py-2 text-white placeholder-purple-600 text-sm focus:outline-none focus:border-purple-500"
+                />
+              </div>
+            </div>
+
+            {submitError && <p className="text-red-400 text-sm">{submitError}</p>}
+
             <div className="flex flex-col gap-3 pt-2">
-              <Link
-                to={`/personalizar/${game.slug}`}
-                onClick={(e) => {
-                  e.preventDefault()
-                  setStep('preview')
-                }}
+              <button
+                type="button"
+                onClick={() => setStep('preview')}
                 className="border border-purple-600 text-purple-300 hover:bg-purple-900/30 font-semibold py-2.5 rounded-xl text-center transition-colors"
               >
                 Volver a vista previa
-              </Link>
+              </button>
               <button
                 type="button"
-                className="bg-purple-600 hover:bg-purple-500 text-white font-semibold py-2.5 rounded-xl transition-colors"
-                onClick={() => {
-                  // Phase 7 will implement the actual purchase flow
-                  alert('La función de compra se habilitará próximamente.')
+                disabled={submitting || !buyerName.trim() || !buyerEmail.includes('@')}
+                className="bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-purple-600 text-white font-semibold py-2.5 rounded-xl transition-colors"
+                onClick={async () => {
+                  setSubmitError('')
+                  setSubmitting(true)
+                  try {
+                    const res = await fetch('/api/orders', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        buyerName: buyerName.trim(),
+                        buyerEmail: buyerEmail.trim(),
+                        templateSlug: game.slug,
+                        personalization: {
+                          recipientName: gameConfig.recipientName,
+                          senderName: gameConfig.senderName,
+                          dedication: gameConfig.dedication,
+                          theme: gameConfig.theme,
+                          primaryColor: gameConfig.primaryColor,
+                          secondaryColor: gameConfig.secondaryColor,
+                        },
+                      }),
+                    })
+                    const data = await res.json() as { orderNumber?: string; errors?: Record<string, string>; error?: string }
+                    if (!res.ok) {
+                      if (data.errors) {
+                        setSubmitError(Object.values(data.errors).join('. '))
+                      } else {
+                        setSubmitError(data.error ?? 'Error al crear el pedido')
+                      }
+                      return
+                    }
+                    navigate(`/pedido/${data.orderNumber}`)
+                  } catch {
+                    setSubmitError('Error de conexión. Intenta de nuevo.')
+                  } finally {
+                    setSubmitting(false)
+                  }
                 }}
               >
-                Solicitar compra — {formatPriceMXN(game.priceMxn)}
+                {submitting ? 'Enviando...' : `Solicitar compra — ${formatPriceMXN(game.priceMxn)}`}
               </button>
               <p className="text-xs text-purple-500 text-center">
                 Al solicitar la compra recibirás instrucciones de pago. No se realiza ningún cobro automático.

@@ -1,57 +1,44 @@
 # MCXI Play — Handoff State
 
 ## Current Phase
-**Phase 6 — Dashboard Administrativo (NEARLY COMPLETE)**
+**Phase 7 — Pedidos, Activación y Enlaces (COMPLETE)**
 
 ## Last Completed Task
-Admin backend API + React admin frontend. All endpoints tested locally.
+Full purchase flow: order creation, payment instructions, admin confirmation, gift activation, recipient game page, buyer management, and access revocation.
 
 ## Important Changes
-- Created admin authentication (`worker/src/lib/auth.ts`): SHA-256 password hashing, constant-time comparison, HttpOnly/SameSite=Strict session cookies with 8hr expiry.
-- Created admin API routes (`worker/src/routes/admin.ts`): login, logout, stats, orders CRUD (list/detail/pay/activate/cancel), template management (list/update price/active), audit log.
-- Added 6 new Repo methods: `getStats()`, `listOrdersAdmin()`, `getBuyerById()`, `listAllTemplates()`, `updateTemplate()`, `listAuditLog()`.
-- Wired admin routes into worker entry point (`worker/src/index.ts`).
-- Created admin API client (`src/lib/admin-api.ts`) with typed interfaces.
-- Created admin React pages: login, dashboard (8 stat cards), orders list (filter+search), order detail (actions: pay/activate/cancel), templates editor (inline edit price/name/description/active), audit log table.
-- Created `AdminLayout` component with navigation and logout.
-- Added admin routes to React Router (`/admin/login`, `/admin`, `/admin/pedidos`, `/admin/pedidos/:id`, `/admin/plantillas`, `/admin/auditoria`).
-- Created `.dev.vars` with test admin password hash for local development.
-- `ADMIN_PASSWORD_HASH` env var must be set as a Cloudflare secret for production.
+- Updated CustomizePage Step 3: added buyer name/email fields, integrated with POST /api/orders, redirects to order confirmation page on success.
+- Created OrderConfirmationPage (`/pedido/:orderNumber`): shows payment instructions for pending, payment confirmed for paid, gift links for activated, cancelled message.
+- Created GiftPlayPage (`/regalo/:publicSlug`): loads personalized game config from API, shows the game with how-to-play instructions. Inactive/nonexistent gifts show error.
+- Created BuyerManagePage (`/mi-regalo/:buyerToken`): shows play count, active status, shareable link, personalization details, and revocation button.
+- Added PATCH /api/gifts/manage/:buyerToken/deactivate endpoint for buyer-initiated access revocation.
+- Added `deactivateGift()` method to Repo.
+- Added routes: `/pedido/:orderNumber`, `/regalo/:publicSlug`, `/mi-regalo/:buyerToken` to React Router.
 
 ## Test Results
+- Order creation via API: 201, number generated
+- Order status lookup: correct data, no buyer email exposed
+- Admin pay confirmation: pending→paid
+- Admin gift activation: paid→activated, generates public slug + buyer token
+- Activated order shows gift links in status response
+- Recipient game load: personalized config returned, play count increments
+- Buyer management: sees stats, public link, personalization, can revoke
+- Revocation: gift deactivated, recipient gets 404
+- Pending orders: no gift access (gift doesn't exist)
+- Multiple independent orders: work without interference
+- Full build: Pass (54 modules)
 - Worker typecheck: Pass
-- Full build: Pass (51 modules)
-- Login with wrong password: 401 "Contraseña incorrecta"
-- Login with correct password: 200 + session cookie
-- Unauthorized access (no cookie): 401 "No autorizado"
-- GET /api/admin/stats: Correct counts and revenue
-- GET /api/admin/orders: Returns orders with buyer info, supports status filter and search
-- GET /api/admin/orders/:id: Full detail with personalization, buyer, gift info
-- PATCH /api/admin/orders/:id/pay: pending→paid with payment note
-- PATCH /api/admin/orders/:id/activate: paid→activated, generates gift with public slug
-- Double activate prevention: 400 "Solo se pueden activar pedidos pagados"
-- GET /api/admin/templates: All templates including inactive
-- PATCH /api/admin/templates/:id: Price update verified
-- GET /api/admin/audit: Chronological action log
-- POST /api/admin/logout: Clears session cookie
 
 ## Relevant Files
-- `worker/src/lib/auth.ts` — Admin authentication
-- `worker/src/routes/admin.ts` — Admin API routes
-- `worker/src/lib/repo.ts` — Updated with 6 new admin methods
-- `worker/src/index.ts` — Updated with admin route handler
-- `src/lib/admin-api.ts` — Frontend API client
-- `src/components/AdminLayout.tsx` — Admin navigation shell
-- `src/pages/admin/AdminLoginPage.tsx` — Login page
-- `src/pages/admin/AdminDashboard.tsx` — Stats dashboard
-- `src/pages/admin/AdminOrders.tsx` — Orders list with filters
-- `src/pages/admin/AdminOrderDetail.tsx` — Order detail + actions
-- `src/pages/admin/AdminTemplates.tsx` — Template editor
-- `src/pages/admin/AdminAuditLog.tsx` — Audit log viewer
-- `.dev.vars` — Local dev secrets (test password hash)
+- `src/pages/CustomizePage.tsx` — Updated with buyer form + API integration
+- `src/pages/OrderConfirmationPage.tsx` — Order status + payment instructions
+- `src/pages/GiftPlayPage.tsx` — Recipient game page
+- `src/pages/BuyerManagePage.tsx` — Buyer management + revocation
+- `worker/src/routes/public.ts` — Added deactivation endpoint
+- `worker/src/lib/repo.ts` — Added deactivateGift method
 
 ## Pending Errors
 None.
 
 ## Next Task
-Remaining: "Preparar auditoría de Codex" (prepare instructions for Codex security audit). Then Phase 6 is complete.
+Phase 7 complete. Waiting for approval to begin Phase 8 — Exportación Individual.

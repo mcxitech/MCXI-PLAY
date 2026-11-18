@@ -168,6 +168,11 @@ export class Repo {
     return this.db.prepare('SELECT * FROM gifts WHERE order_id = ?').bind(orderId).first<Gift>()
   }
 
+  async deactivateGift(giftId: string): Promise<void> {
+    await this.db.prepare('UPDATE gifts SET active = 0, updated_at = ? WHERE id = ?')
+      .bind(new Date().toISOString(), giftId).run()
+  }
+
   async incrementPlayCount(giftId: string): Promise<void> {
     await this.db.prepare('UPDATE gifts SET play_count = play_count + 1, updated_at = ? WHERE id = ?')
       .bind(new Date().toISOString(), giftId).run()

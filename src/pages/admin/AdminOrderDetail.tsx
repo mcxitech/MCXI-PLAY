@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { adminApi, type OrderDetail } from '@/lib/admin-api'
+import { downloadGiftZip } from '@/lib/download-zip'
+import type { GameConfig } from '@/game/config'
 
 export default function AdminOrderDetail() {
   const { id } = useParams<{ id: string }>()
@@ -8,6 +10,7 @@ export default function AdminOrderDetail() {
   const [error, setError] = useState('')
   const [actionLoading, setActionLoading] = useState(false)
   const [paymentNote, setPaymentNote] = useState('')
+  const [downloading, setDownloading] = useState(false)
   const navigate = useNavigate()
 
   const load = () => {
@@ -72,6 +75,21 @@ export default function AdminOrderDetail() {
               <p>Veces jugado: {order.gift.playCount}</p>
               <p>Activo: {order.gift.active ? 'Sí' : 'No'}</p>
             </div>
+            {order.gift.active && (
+              <button
+                onClick={async () => {
+                  setDownloading(true)
+                  try {
+                    await downloadGiftZip(order.personalization as unknown as GameConfig, order.templateName, order.order_number)
+                  } catch { /* ignore */ }
+                  finally { setDownloading(false) }
+                }}
+                disabled={downloading}
+                className="mt-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs px-3 py-1.5 rounded"
+              >
+                {downloading ? 'Preparando...' : 'Descargar ZIP'}
+              </button>
+            )}
           </div>
         )}
       </div>

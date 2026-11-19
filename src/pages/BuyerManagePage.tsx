@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { downloadGiftZip } from '@/lib/download-zip'
+import type { GameConfig } from '@/game/config'
 
 interface GiftInfo {
   publicSlug: string
@@ -17,6 +19,7 @@ export default function BuyerManagePage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [deactivating, setDeactivating] = useState(false)
+  const [downloading, setDownloading] = useState(false)
 
   const load = () => {
     if (!buyerToken) return
@@ -101,7 +104,23 @@ export default function BuyerManagePage() {
         {error && <p className="text-red-400 text-sm">{error}</p>}
 
         {gift.active && (
-          <div className="border-t border-purple-900/30 pt-4">
+          <div className="border-t border-purple-900/30 pt-4 space-y-3">
+            <button
+              onClick={async () => {
+                setDownloading(true)
+                try {
+                  await downloadGiftZip(gift.config as unknown as GameConfig, gift.gameName, gift.orderNumber)
+                } catch { /* ignore */ }
+                finally { setDownloading(false) }
+              }}
+              disabled={downloading}
+              className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm px-4 py-2 rounded-lg"
+            >
+              {downloading ? 'Preparando...' : 'Descargar juego (ZIP)'}
+            </button>
+            <p className="text-purple-500 text-xs">
+              Descarga una versión independiente del juego que funciona sin conexión.
+            </p>
             <button
               onClick={handleDeactivate}
               disabled={deactivating}
@@ -109,7 +128,7 @@ export default function BuyerManagePage() {
             >
               {deactivating ? 'Desactivando...' : 'Revocar acceso al destinatario'}
             </button>
-            <p className="text-purple-500 text-xs mt-2">
+            <p className="text-purple-500 text-xs">
               Esto desactivará el enlace del destinatario. Esta acción no se puede deshacer.
             </p>
           </div>

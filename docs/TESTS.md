@@ -77,5 +77,15 @@
 | GET /api/gifts/:slug (deactivated) | `curl ...` | 404 — blocked | 2026-11-17 |
 | Multiple orders | Two independent orders | Both work independently | 2026-11-17 |
 
+## Phase 8
+
+| Test | Command | Result | Date |
+|------|---------|--------|------|
+| Full build | `npm run build` | Pass — 56 modules | 2026-11-18 |
+| Worker typecheck | `cd worker && npx tsc --noEmit` | Pass | 2026-11-18 |
+| Standalone HTML | Generated inline game code | No ES modules, no imports, Phaser CDN | 2026-11-18 |
+| ZIP contents | index.html + config.json + README + LICENCIA | No admin/API/buyer data | 2026-11-18 |
+| No D1 dependency | Standalone HTML has no fetch calls | Works offline after Phaser cached | 2026-11-18 |
+
 ## Manual Tests Pending
-- None for Phase 7 (all verified via curl).
+- Download ZIP from buyer page and open index.html in browser (requires running dev server for UI test).

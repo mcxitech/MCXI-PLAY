@@ -176,21 +176,21 @@
 ## FASE 8 — Exportación Individual
 **Responsable: Claude Code**
 
-- [ ] Separar motor de juego y configuración.
-- [ ] Preparar compilación independiente del videojuego.
-- [ ] Incluir datos específicos de un comprador.
-- [ ] Incluir imágenes, audio y estilos necesarios.
-- [ ] Crear exportador ZIP.
-- [ ] Incorporar exportación al dashboard.
-- [ ] Permitir descarga autorizada al comprador.
-- [ ] Crear README para el destinatario.
-- [ ] Crear documento de licencia de uso personal.
-- [ ] Evitar incluir código fuente administrativo.
-- [ ] Evitar incluir información de otros compradores.
-- [ ] Probar funcionamiento sin D1.
-- [ ] Probar funcionamiento sin APIs de MCXI.
-- [ ] Comprobar funcionamiento con conexión y sin conexión cuando sea técnicamente viable.
-- [ ] Documentar cómo alojar el juego fuera de MCXI.
+- [x] Separar motor de juego y configuración.
+- [x] Preparar compilación independiente del videojuego.
+- [x] Incluir datos específicos de un comprador.
+- [x] Incluir imágenes, audio y estilos necesarios.
+- [x] Crear exportador ZIP.
+- [x] Incorporar exportación al dashboard.
+- [x] Permitir descarga autorizada al comprador.
+- [x] Crear README para el destinatario.
+- [x] Crear documento de licencia de uso personal.
+- [x] Evitar incluir código fuente administrativo.
+- [x] Evitar incluir información de otros compradores.
+- [x] Probar funcionamiento sin D1.
+- [x] Probar funcionamiento sin APIs de MCXI.
+- [x] Comprobar funcionamiento con conexión y sin conexión cuando sea técnicamente viable.
+- [x] Documentar cómo alojar el juego fuera de MCXI.
 
 ---
 

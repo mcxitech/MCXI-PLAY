@@ -105,5 +105,21 @@
 | Data leakage | Code review | Public order endpoint exposes only needed fields | 2026-11-22 |
 | ZIP security | Code review | No admin/API code, no path traversal | 2026-11-22 |
 
+## Phase 10
+
+| Test | Command | Result | Date |
+|------|---------|--------|------|
+| Homepage | `curl https://mcxi-play.mcxi-tech.workers.dev/` | 200 — HTML served | 2026-11-22 |
+| Catalog API | `curl .../api/templates` | 200 — 1 template returned | 2026-11-22 |
+| Create order | `curl -X POST .../api/orders` | 201 — MCXI-20261122-HVY7 | 2026-11-22 |
+| Admin login | `curl -X POST .../api/admin/login` | 200 — signed cookie | 2026-11-22 |
+| Forged cookie | `curl -b "forged_cookie" .../api/admin/stats` | 401 — rejected | 2026-11-22 |
+| Pay order | `curl -X PATCH .../api/admin/orders/:id/pay` | 200 — paid | 2026-11-22 |
+| Activate order | `curl -X PATCH .../api/admin/orders/:id/activate` | 200 — gift created | 2026-11-22 |
+| Gift play | `curl .../api/gifts/:slug` | 200 — config + playCount | 2026-11-22 |
+| Buyer manage | `curl .../api/gifts/manage/:token` | 200 — full info | 2026-11-22 |
+
 ## Manual Tests Pending
-- Download ZIP from buyer page and open index.html in browser (requires running dev server for UI test).
+- Download ZIP from buyer page and open index.html in browser.
+- Test full UI flow on mobile device.
+- Visual review by Antigravity.

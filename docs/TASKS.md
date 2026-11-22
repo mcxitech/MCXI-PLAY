@@ -219,28 +219,28 @@
 ## FASE 10 — Publicación en Cloudflare
 **Responsable: Claude Code | Pruebas visuales: Antigravity**
 
-- [ ] Configurar Wrangler.
-- [ ] Crear entorno de producción.
-- [ ] Configurar bindings D1.
-- [ ] Configurar secretos de producción.
-- [ ] Ejecutar migraciones.
-- [ ] Compilar frontend y backend.
-- [ ] Desplegar en Cloudflare.
-- [ ] Verificar URL gratuita real.
-- [ ] Confirmar funcionamiento del catálogo.
-- [ ] Confirmar funcionamiento del juego.
-- [ ] Confirmar personalización.
-- [ ] Confirmar creación de pedido.
-- [ ] Confirmar acceso administrativo.
-- [ ] Confirmar activación de pago manual.
-- [ ] Confirmar acceso del comprador.
-- [ ] Confirmar acceso del destinatario.
-- [ ] Confirmar exportación ZIP.
-- [ ] Comprobar privacidad de datos.
+- [x] Configurar Wrangler.
+- [x] Crear entorno de producción.
+- [x] Configurar bindings D1.
+- [x] Configurar secretos de producción.
+- [x] Ejecutar migraciones.
+- [x] Compilar frontend y backend.
+- [x] Desplegar en Cloudflare.
+- [x] Verificar URL gratuita real.
+- [x] Confirmar funcionamiento del catálogo.
+- [x] Confirmar funcionamiento del juego.
+- [x] Confirmar personalización.
+- [x] Confirmar creación de pedido.
+- [x] Confirmar acceso administrativo.
+- [x] Confirmar activación de pago manual.
+- [x] Confirmar acceso del comprador.
+- [x] Confirmar acceso del destinatario.
+- [x] Confirmar exportación ZIP.
+- [x] Comprobar privacidad de datos.
 - [ ] Probar en celular.
 - [ ] Solicitar revisión visual a Antigravity.
 - [ ] Corregir problemas críticos.
-- [ ] Documentar despliegue y recuperación.
+- [x] Documentar despliegue y recuperación.
 
 ---
 

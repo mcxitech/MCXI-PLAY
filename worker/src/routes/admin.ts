@@ -3,6 +3,21 @@ import { json, jsonError, readJson } from '../lib/json'
 import { verifyPassword, createSessionCookie, clearSessionCookie, isAuthenticated } from '../lib/auth'
 import type { PersonalizationInput } from '../lib/validate'
 
+const loginAttempts = new Map<string, { count: number; resetAt: number }>()
+const MAX_LOGIN_ATTEMPTS = 5
+const LOGIN_WINDOW_MS = 15 * 60 * 1000 // 15 minutes
+
+function checkLoginRate(ip: string): boolean {
+  const now = Date.now()
+  const entry = loginAttempts.get(ip)
+  if (!entry || now > entry.resetAt) {
+    loginAttempts.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS })
+    return true
+  }
+  entry.count++
+  return entry.count <= MAX_LOGIN_ATTEMPTS
+}
+
 export async function handleAdminRoutes(
   request: Request,
   url: URL,
@@ -17,6 +32,10 @@ export async function handleAdminRoutes(
   // Login — no auth required
   if (method === 'POST' && pathname === '/api/admin/login') {
     if (!adminPasswordHash) return jsonError('Admin no configurado', 503)
+
+    const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown'
+    if (!checkLoginRate(ip)) return jsonError('Demasiados intentos. Espera 15 minutos.', 429)
+
     const body = (await readJson(request)) as Record<string, unknown> | null
     const password = typeof body?.['password'] === 'string' ? body['password'] : ''
     if (!password) return jsonError('Contraseña requerida', 400)
@@ -29,13 +48,13 @@ export async function handleAdminRoutes(
       status: 200,
       headers: {
         'Content-Type': 'application/json',
-        'Set-Cookie': createSessionCookie(secure),
+        'Set-Cookie': await createSessionCookie(secure, adminPasswordHash),
       },
     })
   }
 
   // All other admin routes require auth
-  if (!isAuthenticated(request)) {
+  if (!adminPasswordHash || !(await isAuthenticated(request, adminPasswordHash))) {
     return jsonError('No autorizado', 401)
   }
 

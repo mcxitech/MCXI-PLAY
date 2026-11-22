@@ -8,6 +8,14 @@ export interface Env {
   ADMIN_PASSWORD_HASH?: string
 }
 
+function addSecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers)
+  headers.set('X-Content-Type-Options', 'nosniff')
+  headers.set('X-Frame-Options', 'DENY')
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
@@ -19,9 +27,9 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, {
         headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+          'Access-Control-Allow-Origin': url.origin,
+          'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
         },
       })
     }
@@ -30,15 +38,15 @@ export default {
       const repo = new Repo(env.DB)
 
       const publicResponse = await handlePublicRoutes(request, url, repo)
-      if (publicResponse) return publicResponse
+      if (publicResponse) return addSecurityHeaders(publicResponse)
 
       const adminResponse = await handleAdminRoutes(request, url, repo, env.ADMIN_PASSWORD_HASH)
-      if (adminResponse) return adminResponse
+      if (adminResponse) return addSecurityHeaders(adminResponse)
 
-      return jsonError('Ruta no encontrada', 404)
+      return addSecurityHeaders(jsonError('Ruta no encontrada', 404))
     } catch (err) {
       console.error('Worker error:', err)
-      return jsonError('Error interno del servidor', 500)
+      return addSecurityHeaders(jsonError('Error interno del servidor', 500))
     }
   },
 } satisfies ExportedHandler<Env>

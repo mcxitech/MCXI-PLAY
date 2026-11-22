@@ -10,8 +10,10 @@ export function ulid(): string {
   }
 
   let random = ''
+  const bytes = new Uint8Array(16)
+  crypto.getRandomValues(bytes)
   for (let i = 0; i < 16; i++) {
-    random += ENCODING[Math.floor(Math.random() * 32)]!
+    random += ENCODING[bytes[i]! % 32]!
   }
 
   return time + random
@@ -34,9 +36,11 @@ export function generateBuyerToken(): string {
 
 function randomAlphanumeric(length: number): string {
   const chars = 'ABCDEFGHJKMNPQRSTVWXYZabcdefghjkmnpqrstvwxyz23456789'
+  const bytes = new Uint8Array(length)
+  crypto.getRandomValues(bytes)
   let result = ''
   for (let i = 0; i < length; i++) {
-    result += chars[Math.floor(Math.random() * chars.length)]!
+    result += chars[bytes[i]! % chars.length]!
   }
   return result
 }

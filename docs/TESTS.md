@@ -87,5 +87,23 @@
 | ZIP contents | index.html + config.json + README + LICENCIA | No admin/API/buyer data | 2026-11-18 |
 | No D1 dependency | Standalone HTML has no fetch calls | Works offline after Phaser cached | 2026-11-18 |
 
+## Phase 9
+
+| Test | Command | Result | Date |
+|------|---------|--------|------|
+| Full build | `npm run build` | Pass — 56 modules | 2026-11-22 |
+| Worker typecheck | `cd worker && npx tsc --noEmit` | Pass | 2026-11-22 |
+| HMAC session signing | Code review | createSessionCookie signs exp with HMAC-SHA256 | 2026-11-22 |
+| Session verification | Code review | isAuthenticated verifies HMAC signature (constant-time) | 2026-11-22 |
+| CSPRNG tokens | Code review | crypto.getRandomValues() in ulid, slugs, tokens | 2026-11-22 |
+| CORS restriction | Code review | Origin set to url.origin, not wildcard | 2026-11-22 |
+| Rate limiting | Code review | 5 attempts/IP/15min on login endpoint | 2026-11-22 |
+| Security headers | Code review | X-Content-Type-Options, X-Frame-Options, Referrer-Policy | 2026-11-22 |
+| XSS in export | Code review | JSON.stringify escapes < as < | 2026-11-22 |
+| SQL injection | Code review | All queries use D1 bind parameters | 2026-11-22 |
+| Input validation | Code review | sanitize() strips HTML, hex color regex, field limits | 2026-11-22 |
+| Data leakage | Code review | Public order endpoint exposes only needed fields | 2026-11-22 |
+| ZIP security | Code review | No admin/API code, no path traversal | 2026-11-22 |
+
 ## Manual Tests Pending
 - Download ZIP from buyer page and open index.html in browser (requires running dev server for UI test).

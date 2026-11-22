@@ -15,7 +15,7 @@ body{background:#1e1b4b;display:flex;align-items:center;justify-content:center;m
 </head>
 <body>
 <div id="game"></div>
-<script id="game-config" type="application/json">${JSON.stringify(config)}</script>
+<script id="game-config" type="application/json">${JSON.stringify(config).replace(/</g, '\\u003c')}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
 <script>
 (function(){

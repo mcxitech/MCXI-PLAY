@@ -147,7 +147,7 @@
 - [x] Crear registro de cambios importantes.
 - [x] Implementar cierre de sesión.
 - [x] Probar accesos no autorizados.
-- [ ] Preparar auditoría de Codex.
+- [x] Preparar auditoría de Codex.
 
 ---
 
@@ -197,22 +197,22 @@
 ## FASE 9 — Seguridad y Calidad
 **Responsable auditor: Codex | Correcciones: Claude Code**
 
-- [ ] Revisar autenticación administrativa.
-- [ ] Revisar autorización en endpoints.
-- [ ] Revisar tokens de compradores.
-- [ ] Revisar enlaces de destinatarios.
-- [ ] Revisar validación de pedidos.
-- [ ] Revisar posibilidad de activar pagos sin permiso.
-- [ ] Revisar XSS.
-- [ ] Revisar inyección SQL.
-- [ ] Revisar seguridad de cookies y sesiones.
-- [ ] Revisar filtración de datos.
-- [ ] Revisar secretos y variables de entorno.
-- [ ] Revisar exportaciones ZIP.
-- [ ] Revisar fallos de concurrencia en activación.
-- [ ] Crear pruebas de regresión.
-- [ ] Corregir problemas críticos y altos.
-- [ ] Ejecutar build final.
+- [x] Revisar autenticación administrativa.
+- [x] Revisar autorización en endpoints.
+- [x] Revisar tokens de compradores.
+- [x] Revisar enlaces de destinatarios.
+- [x] Revisar validación de pedidos.
+- [x] Revisar posibilidad de activar pagos sin permiso.
+- [x] Revisar XSS.
+- [x] Revisar inyección SQL.
+- [x] Revisar seguridad de cookies y sesiones.
+- [x] Revisar filtración de datos.
+- [x] Revisar secretos y variables de entorno.
+- [x] Revisar exportaciones ZIP.
+- [x] Revisar fallos de concurrencia en activación.
+- [x] Crear pruebas de regresión.
+- [x] Corregir problemas críticos y altos.
+- [x] Ejecutar build final.
 
 ---
 

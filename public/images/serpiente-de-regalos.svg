@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" rx="16" fill="#1e1b4b"/>
+  <rect x="20" y="20" width="360" height="260" rx="12" fill="#312e81" opacity="0.5"/>
+  <!-- Snake body -->
+  <rect x="160" y="140" width="18" height="18" rx="3" fill="#e91e63"/>
+  <rect x="178" y="140" width="18" height="18" rx="3" fill="#e91e63" opacity="0.9"/>
+  <rect x="196" y="140" width="18" height="18" rx="3" fill="#e91e63" opacity="0.8"/>
+  <rect x="196" y="158" width="18" height="18" rx="3" fill="#e91e63" opacity="0.7"/>
+  <rect x="196" y="176" width="18" height="18" rx="3" fill="#e91e63" opacity="0.6"/>
+  <!-- Eyes on head -->
+  <circle cx="166" cy="146" r="2.5" fill="white"/>
+  <circle cx="172" cy="146" r="2.5" fill="white"/>
+  <circle cx="166" cy="146" r="1" fill="#1e1b4b"/>
+  <circle cx="172" cy="146" r="1" fill="#1e1b4b"/>
+  <!-- Gift -->
+  <rect x="100" y="100" width="16" height="12" rx="2" fill="#9c27b0"/>
+  <rect x="98" y="96" width="20" height="6" rx="2" fill="#9c27b0"/>
+  <rect x="107" y="96" width="2" height="18" fill="#fbbf24"/>
+  <!-- Stars -->
+  <circle cx="50" cy="45" r="2" fill="#c084fc" opacity="0.5"/>
+  <circle cx="350" cy="55" r="1.5" fill="#c084fc" opacity="0.4"/>
+  <circle cx="300" cy="240" r="2" fill="#c084fc" opacity="0.3"/>
+</svg>

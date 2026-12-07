@@ -1,16 +1,50 @@
 const SESSION_COOKIE = 'mcxi_admin_session'
 const SESSION_DURATION_MS = 8 * 60 * 60 * 1000 // 8 hours
 
-export async function hashPassword(password: string): Promise<string> {
-  const data = new TextEncoder().encode(password)
-  const hash = await crypto.subtle.digest('SHA-256', data)
-  return Array.from(new Uint8Array(hash))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('')
+const PBKDF2_ITERATIONS = 100_000
+
+export async function hashPassword(password: string, salt?: Uint8Array): Promise<string> {
+  if (!salt) {
+    salt = new Uint8Array(16)
+    crypto.getRandomValues(salt)
+  }
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'],
+  )
+  const derived = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+    keyMaterial, 256,
+  )
+  const saltHex = Array.from(salt).map(b => b.toString(16).padStart(2, '0')).join('')
+  const hashHex = Array.from(new Uint8Array(derived)).map(b => b.toString(16).padStart(2, '0')).join('')
+  return `pbkdf2:${PBKDF2_ITERATIONS}:${saltHex}:${hashHex}`
 }
 
 export async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
-  const inputHash = await hashPassword(password)
+  if (storedHash.startsWith('pbkdf2:')) {
+    const parts = storedHash.split(':')
+    if (parts.length !== 4) return false
+    const iterations = parseInt(parts[1]!, 10)
+    const salt = new Uint8Array(parts[2]!.match(/.{2}/g)!.map(b => parseInt(b, 16)))
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'],
+    )
+    const derived = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, keyMaterial, 256,
+    )
+    const computedHex = Array.from(new Uint8Array(derived)).map(b => b.toString(16).padStart(2, '0')).join('')
+    const expectedHex = parts[3]!
+    if (computedHex.length !== expectedHex.length) return false
+    let result = 0
+    for (let i = 0; i < computedHex.length; i++) {
+      result |= computedHex.charCodeAt(i) ^ expectedHex.charCodeAt(i)
+    }
+    return result === 0
+  }
+  // Legacy SHA-256 fallback for migration
+  const data = new TextEncoder().encode(password)
+  const hash = await crypto.subtle.digest('SHA-256', data)
+  const inputHash = Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('')
   if (inputHash.length !== storedHash.length) return false
   let result = 0
   for (let i = 0; i < inputHash.length; i++) {

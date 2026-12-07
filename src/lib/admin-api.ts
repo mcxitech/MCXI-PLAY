@@ -65,6 +65,7 @@ export interface OrderDetail {
   buyer: { name: string; email: string } | null
   gift: { publicSlug: string; buyerToken: string; playCount: number; active: boolean } | null
   templateName: string
+  gameType: string
   created_at: string
 }
 

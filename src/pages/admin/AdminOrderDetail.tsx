@@ -80,7 +80,7 @@ export default function AdminOrderDetail() {
                 onClick={async () => {
                   setDownloading(true)
                   try {
-                    await downloadGiftZip(order.personalization as unknown as GameConfig, order.templateName, order.order_number)
+                    await downloadGiftZip(order.personalization as unknown as GameConfig, order.templateName, order.order_number, order.gameType)
                   } catch { /* ignore */ }
                   finally { setDownloading(false) }
                 }}

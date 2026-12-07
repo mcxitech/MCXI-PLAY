@@ -3,20 +3,8 @@ import { json, jsonError, readJson } from '../lib/json'
 import { verifyPassword, createSessionCookie, clearSessionCookie, isAuthenticated } from '../lib/auth'
 import type { PersonalizationInput } from '../lib/validate'
 
-const loginAttempts = new Map<string, { count: number; resetAt: number }>()
 const MAX_LOGIN_ATTEMPTS = 5
 const LOGIN_WINDOW_MS = 15 * 60 * 1000 // 15 minutes
-
-function checkLoginRate(ip: string): boolean {
-  const now = Date.now()
-  const entry = loginAttempts.get(ip)
-  if (!entry || now > entry.resetAt) {
-    loginAttempts.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS })
-    return true
-  }
-  entry.count++
-  return entry.count <= MAX_LOGIN_ATTEMPTS
-}
 
 export async function handleAdminRoutes(
   request: Request,
@@ -34,7 +22,8 @@ export async function handleAdminRoutes(
     if (!adminPasswordHash) return jsonError('Admin no configurado', 503)
 
     const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown'
-    if (!checkLoginRate(ip)) return jsonError('Demasiados intentos. Espera 15 minutos.', 429)
+    const allowed = await repo.checkRateLimit(`login:${ip}`, MAX_LOGIN_ATTEMPTS, LOGIN_WINDOW_MS)
+    if (!allowed) return jsonError('Demasiados intentos. Espera 15 minutos.', 429)
 
     const body = (await readJson(request)) as Record<string, unknown> | null
     const password = typeof body?.['password'] === 'string' ? body['password'] : ''
@@ -97,6 +86,7 @@ export async function handleAdminRoutes(
       buyer: buyer ? { name: buyer.name, email: buyer.email } : null,
       gift: gift ? { publicSlug: gift.public_slug, buyerToken: gift.buyer_token, playCount: gift.play_count, active: Boolean(gift.active) } : null,
       templateName: template?.name,
+      gameType: template?.game_type ?? 'catch-hearts',
     })
   }
 
@@ -129,12 +119,7 @@ export async function handleAdminRoutes(
     if (existing) return jsonError('El regalo ya fue activado', 400)
 
     const personalization = JSON.parse(order.personalization) as PersonalizationInput
-    const gift = await repo.createGift(order.id, personalization)
-    await repo.updateOrderStatus(order.id, 'activated')
-    await repo.auditLog('gift.activated', 'order', order.id, 'admin', {
-      giftId: gift.id,
-      publicSlug: gift.public_slug,
-    })
+    const gift = await repo.activateOrderAtomically(order.id, personalization)
     return json({ ok: true, status: 'activated', publicSlug: gift.public_slug, buyerToken: gift.buyer_token })
   }
 
@@ -144,6 +129,14 @@ export async function handleAdminRoutes(
     const order = await repo.getOrderById(cancelMatch[1]!)
     if (!order) return jsonError('Pedido no encontrado', 404)
     if (order.status === 'cancelled') return jsonError('El pedido ya está cancelado', 400)
+
+    if (order.status === 'activated') {
+      const gift = await repo.getGiftByOrderId(order.id)
+      if (gift && gift.active) {
+        await repo.deactivateGift(gift.id)
+        await repo.auditLog('gift.deactivated', 'gift', gift.id, 'admin', { reason: 'order_cancelled' })
+      }
+    }
 
     await repo.updateOrderStatus(order.id, 'cancelled')
     await repo.auditLog('order.cancelled', 'order', order.id, 'admin')

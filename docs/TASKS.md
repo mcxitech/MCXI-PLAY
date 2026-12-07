@@ -266,17 +266,26 @@
 
 ---
 
-## FASE 12 — Segunda Plantilla: "Encuentra tu sorpresa"
+## FASE 12 — Nuevas Plantillas de Juego
 **Responsable: Claude Code**
 
-- [ ] Reutilizar sistema de pedidos.
-- [ ] Reutilizar personalizador.
-- [ ] Reutilizar sistema de enlaces.
-- [ ] Reutilizar dashboard.
-- [ ] Reutilizar exportador.
-- [ ] Implementar nueva mecánica.
-- [ ] Probar compatibilidad.
-- [ ] Agregar al catálogo.
+- [x] Diseñar arquitectura multi-juego (factory pattern en createGame).
+- [x] Implementar "Encuentra tu sorpresa" (memory-match) — memorama de parejas.
+- [x] Implementar "Lluvia de deseos" (star-catcher) — atrapar estrellas/corazones.
+- [x] Implementar "Rompe la piñata" (pinata-smash) — tapping game.
+- [x] Crear VictoryScene con mensaje dinámico por tipo de juego.
+- [x] Actualizar PhaserGame component con prop gameType.
+- [x] Actualizar DemoPage con instrucciones específicas por juego.
+- [x] Actualizar GiftPlayPage con instrucciones por tipo de juego.
+- [x] Actualizar CustomizePage para pasar gameType.
+- [x] Crear SVGs placeholder para los 3 nuevos juegos.
+- [x] Actualizar constantes con 4 plantillas de juego.
+- [x] Actualizar API pública para retornar gameType.
+- [x] Actualizar API admin para retornar gameType.
+- [x] Crear migración SQL para las 3 nuevas plantillas.
+- [x] Actualizar exportación standalone HTML para todos los tipos de juego.
+- [x] Actualizar descarga ZIP para pasar gameType.
+- [x] Verificar compilación exitosa.
 
 ---
 

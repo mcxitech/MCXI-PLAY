@@ -1,56 +1,48 @@
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { SITE_NAME } from '@/lib/constants'
 
 export default function Footer() {
+  const { t } = useTranslation()
   const year = new Date().getFullYear()
 
   return (
-    <footer className="bg-slate-950 border-t border-purple-900/20 text-purple-300 text-sm">
-      <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+    <footer className="relative bg-slate-950 text-purple-300 text-sm">
+      <div className="h-px bg-gradient-to-r from-transparent via-purple-500/40 to-transparent" />
+
+      <div className="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
         <div>
-          <p className="font-bold text-white text-lg mb-2">
-            <span className="text-purple-400">▶</span> {SITE_NAME}
+          <div className="flex items-center gap-2.5 mb-3">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+              <span className="text-white text-xs font-black">▶</span>
+            </div>
+            <span className="font-bold text-white text-lg tracking-tight">{SITE_NAME}</span>
+          </div>
+          <p className="text-purple-400 text-sm leading-relaxed">
+            {t('footer.tagline')}
           </p>
-          <p className="text-purple-400">Regalos que se juegan.</p>
         </div>
+
         <div>
-          <p className="font-semibold text-white mb-2">Enlaces</p>
-          <ul className="space-y-1">
-            <li>
-              <Link to="/" className="hover:text-white transition-colors">
-                Inicio
-              </Link>
-            </li>
-            <li>
-              <a href="/#catalogo" className="hover:text-white transition-colors">
-                Catálogo
-              </a>
-            </li>
-            <li>
-              <a href="/#como-funciona" className="hover:text-white transition-colors">
-                Cómo funciona
-              </a>
-            </li>
+          <p className="font-semibold text-white mb-3 text-xs uppercase tracking-wider">{t('footer.navigation')}</p>
+          <ul className="space-y-2">
+            <li><Link to="/" className="hover:text-white transition-colors">{t('nav.home')}</Link></li>
+            <li><a href="/#catalog" className="hover:text-white transition-colors">{t('nav.catalog')}</a></li>
+            <li><a href="/#how-it-works" className="hover:text-white transition-colors">{t('nav.howItWorks')}</a></li>
           </ul>
         </div>
+
         <div>
-          <p className="font-semibold text-white mb-2">Legal</p>
-          <ul className="space-y-1">
-            <li>
-              <Link to="/privacidad" className="hover:text-white transition-colors">
-                Aviso de privacidad
-              </Link>
-            </li>
-            <li>
-              <Link to="/condiciones" className="hover:text-white transition-colors">
-                Términos y condiciones
-              </Link>
-            </li>
+          <p className="font-semibold text-white mb-3 text-xs uppercase tracking-wider">{t('footer.legal')}</p>
+          <ul className="space-y-2">
+            <li><Link to="/privacy" className="hover:text-white transition-colors">{t('footer.privacy')}</Link></li>
+            <li><Link to="/terms" className="hover:text-white transition-colors">{t('footer.terms')}</Link></li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-purple-900/20 text-center py-4 text-xs text-purple-500">
-        © {year} MCXI. Todos los derechos reservados.
+
+      <div className="border-t border-purple-900/20 text-center py-5 text-xs text-purple-500/80">
+        {t('footer.copyright', { year })}
       </div>
     </footer>
   )

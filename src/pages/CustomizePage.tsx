@@ -1,27 +1,24 @@
 import { useState, useMemo } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import PhaserGame from '@/components/PhaserGame'
 import { GAME_TEMPLATES, formatPriceMXN } from '@/lib/constants'
+import { GAME_KEY_MAP } from '@/lib/game-keys'
 import { sanitizeText, LIMITS } from '@/lib/sanitize'
-import type { GameConfig } from '@/game/config'
+import type { GameConfig, Difficulty } from '@/game/config'
 import { DEFAULT_CONFIG } from '@/game/config'
-
-const THEMES: { value: GameConfig['theme']; label: string }[] = [
-  { value: 'romantic', label: 'Romántico' },
-  { value: 'birthday', label: 'Cumpleaños' },
-  { value: 'friendship', label: 'Amistad' },
-]
-
-const COLOR_PRESETS: { label: string; primary: string; secondary: string }[] = [
-  { label: 'Rosa / Púrpura', primary: '#e91e63', secondary: '#9c27b0' },
-  { label: 'Rojo / Dorado', primary: '#d32f2f', secondary: '#ff8f00' },
-  { label: 'Azul / Cian', primary: '#1976d2', secondary: '#00bcd4' },
-  { label: 'Verde / Lima', primary: '#388e3c', secondary: '#cddc39' },
-]
 
 type Step = 'form' | 'preview' | 'summary'
 
+const COLOR_PRESETS = [
+  { key: 'colorPinkPurple', primary: '#e91e63', secondary: '#9c27b0' },
+  { key: 'colorRedGold', primary: '#d32f2f', secondary: '#ff8f00' },
+  { key: 'colorBlueCyan', primary: '#1976d2', secondary: '#00bcd4' },
+  { key: 'colorGreenLime', primary: '#388e3c', secondary: '#cddc39' },
+]
+
 export default function CustomizePage() {
+  const { t } = useTranslation()
   const { slug } = useParams<{ slug: string }>()
   const game = GAME_TEMPLATES.find((g) => g.slug === slug)
 
@@ -31,6 +28,7 @@ export default function CustomizePage() {
   const [theme, setTheme] = useState<GameConfig['theme']>('romantic')
   const [primaryColor, setPrimaryColor] = useState('#e91e63')
   const [secondaryColor, setSecondaryColor] = useState('#9c27b0')
+  const [difficulty, setDifficulty] = useState<Difficulty>('easy')
   const [step, setStep] = useState<Step>('form')
   const [previewKey, setPreviewKey] = useState(0)
   const [buyerName, setBuyerName] = useState('')
@@ -38,6 +36,20 @@ export default function CustomizePage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const navigate = useNavigate()
+
+  const DIFFICULTIES: { value: Difficulty; label: string; desc: string }[] = [
+    { value: 'easy', label: t('difficulty.easy'), desc: t('difficulty.easyDesc') },
+    { value: 'normal', label: t('difficulty.normal'), desc: t('difficulty.normalDesc') },
+    { value: 'hard', label: t('difficulty.hard'), desc: t('difficulty.hardDesc') },
+  ]
+
+  const THEMES: { value: GameConfig['theme']; label: string; icon: string }[] = [
+    { value: 'romantic', label: t('customize.themeRomantic'), icon: '💕' },
+    { value: 'birthday', label: t('customize.themeBirthday'), icon: '🎂' },
+    { value: 'friendship', label: t('customize.themeFriendship'), icon: '🤝' },
+  ]
+
+  const STEP_LABELS = [t('customize.step1'), t('customize.step2'), t('customize.step3')]
 
   const gameConfig = useMemo<GameConfig>(
     () => ({
@@ -47,8 +59,10 @@ export default function CustomizePage() {
       theme,
       primaryColor,
       secondaryColor,
+      difficulty,
+      isDemo: true,
     }),
-    [recipientName, senderName, dedication, theme, primaryColor, secondaryColor],
+    [recipientName, senderName, dedication, theme, primaryColor, secondaryColor, difficulty],
   )
 
   const isValid =
@@ -58,130 +72,165 @@ export default function CustomizePage() {
 
   if (!game) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-3xl font-bold text-white mb-4">Juego no encontrado</h1>
+      <div className="max-w-4xl mx-auto px-4 py-20 text-center animate-fade-in">
+        <h1 className="text-3xl font-bold text-white mb-4">{t('game.notFound')}</h1>
         <Link to="/" className="text-purple-400 hover:text-purple-300 underline">
-          Volver al inicio
+          {t('common.backToHome')}
         </Link>
       </div>
     )
   }
 
+  const gk = GAME_KEY_MAP[game.gameType] ?? 'catchHearts'
+  const gameName = t(`games.${gk}.name`)
+  const stepIndex = step === 'form' ? 0 : step === 'preview' ? 1 : 2
+
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 md:py-12">
-      <Link to={`/juego/${game.slug}`} className="text-purple-400 hover:text-purple-300 text-sm mb-6 inline-block">
-        ← Volver a {game.name}
+    <div className="max-w-5xl mx-auto px-4 py-8 md:py-12 animate-fade-in">
+      <Link
+        to={`/game/${game.slug}`}
+        className="text-purple-400 hover:text-purple-300 text-sm mb-6 inline-flex items-center gap-1 group"
+      >
+        <span className="transition-transform group-hover:-translate-x-1">←</span>
+        {t('customize.backTo', { name: gameName })}
       </Link>
 
-      <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">
-        Personaliza tu regalo
-      </h1>
-      <p className="text-purple-300 mb-8 text-sm">
-        {game.name} — {formatPriceMXN(game.priceMxn)}
-      </p>
+      <div className="mb-2">
+        <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
+          {t('customize.title')}
+        </h1>
+        <p className="text-purple-300/80 mt-1 text-sm">
+          {gameName} — {formatPriceMXN(game.priceMxn)}
+        </p>
+      </div>
 
       {/* Steps indicator */}
-      <div className="flex items-center gap-2 mb-8 text-sm">
-        {(['form', 'preview', 'summary'] as const).map((s, i) => (
-          <div key={s} className="flex items-center gap-2">
-            {i > 0 && <div className="w-8 h-px bg-purple-800" />}
-            <span
-              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                step === s
-                  ? 'bg-purple-600 text-white'
-                  : 'bg-slate-800 text-purple-400 border border-purple-800'
-              }`}
-            >
-              {i + 1}
-            </span>
-            <span className={step === s ? 'text-white' : 'text-purple-500'}>
-              {s === 'form' ? 'Personalizar' : s === 'preview' ? 'Vista previa' : 'Resumen'}
-            </span>
+      <div className="flex items-center gap-1 my-8">
+        {STEP_LABELS.map((label, i) => (
+          <div key={label} className="flex items-center gap-1 flex-1">
+            {i > 0 && (
+              <div className={`flex-1 h-px transition-colors duration-300 ${i <= stepIndex ? 'bg-purple-500' : 'bg-purple-900/40'}`} />
+            )}
+            <div className="flex items-center gap-2 shrink-0">
+              <span
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
+                  i <= stepIndex
+                    ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
+                    : 'bg-slate-800 text-purple-500 border border-purple-800/50'
+                }`}
+              >
+                {i < stepIndex ? '✓' : i + 1}
+              </span>
+              <span className={`text-sm transition-colors duration-300 ${i === stepIndex ? 'text-white font-medium' : 'text-purple-500'}`}>
+                {label}
+              </span>
+            </div>
           </div>
         ))}
       </div>
 
       {/* Step 1: Form */}
       {step === 'form' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-slide-up">
           <div className="space-y-5">
             <Field
-              label="Nombre del destinatario"
+              label={t('customize.recipientName')}
               value={recipientName}
               onChange={(v) => setRecipientName(sanitizeText(v, LIMITS.recipientName))}
               maxLength={LIMITS.recipientName}
-              placeholder="¿Para quién es el regalo?"
+              placeholder={t('customize.recipientPlaceholder')}
               required
             />
             <Field
-              label="Tu nombre (remitente)"
+              label={t('customize.senderName')}
               value={senderName}
               onChange={(v) => setSenderName(sanitizeText(v, LIMITS.senderName))}
               maxLength={LIMITS.senderName}
-              placeholder="¿De parte de quién?"
+              placeholder={t('customize.senderPlaceholder')}
               required
             />
             <div>
-              <label className="block text-sm font-medium text-purple-200 mb-1">
-                Dedicatoria <span className="text-purple-500">({dedication.length}/{LIMITS.dedication})</span>
+              <label className="block text-sm font-medium text-purple-200 mb-1.5">
+                {t('customize.dedication')} <span className="text-purple-500/60">({dedication.length}/{LIMITS.dedication})</span>
               </label>
               <textarea
                 value={dedication}
                 onChange={(e) => setDedication(sanitizeText(e.target.value, LIMITS.dedication))}
                 maxLength={LIMITS.dedication}
                 rows={3}
-                placeholder="Escribe un mensaje especial..."
-                className="w-full bg-slate-800 border border-purple-900/50 rounded-lg px-3 py-2 text-white placeholder-purple-600 text-sm focus:outline-none focus:border-purple-500 resize-none"
+                placeholder={t('customize.dedicationPlaceholder')}
+                className="w-full bg-slate-800/80 border border-purple-900/40 rounded-xl px-3.5 py-2.5 text-white placeholder-purple-700 text-sm focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/20 resize-none transition-colors"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-purple-200 mb-2">Temática</label>
+              <label className="block text-sm font-medium text-purple-200 mb-2">{t('customize.theme')}</label>
               <div className="flex flex-wrap gap-2">
-                {THEMES.map((t) => (
+                {THEMES.map((th) => (
                   <button
-                    key={t.value}
+                    key={th.value}
                     type="button"
-                    onClick={() => setTheme(t.value)}
-                    className={`px-4 py-1.5 rounded-full text-sm transition-colors ${
-                      theme === t.value
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-slate-800 text-purple-300 border border-purple-900/50 hover:border-purple-600'
+                    onClick={() => setTheme(th.value)}
+                    className={`px-4 py-1.5 rounded-full text-sm transition-all duration-200 ${
+                      theme === th.value
+                        ? 'bg-purple-600 text-white shadow-md shadow-purple-600/20'
+                        : 'bg-slate-800/80 text-purple-300 border border-purple-900/40 hover:border-purple-600/50'
                     }`}
                   >
-                    {t.label}
+                    {th.icon} {th.label}
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-purple-200 mb-2">Colores</label>
+              <label className="block text-sm font-medium text-purple-200 mb-2">{t('customize.labelDifficulty')}</label>
+              <div className="space-y-2">
+                {DIFFICULTIES.map((d) => (
+                  <button
+                    key={d.value}
+                    type="button"
+                    onClick={() => setDifficulty(d.value)}
+                    className={`w-full text-left px-4 py-2.5 rounded-xl text-sm transition-all duration-200 ${
+                      difficulty === d.value
+                        ? 'bg-purple-600 text-white shadow-md shadow-purple-600/20'
+                        : 'bg-slate-800/80 text-purple-300 border border-purple-900/40 hover:border-purple-600/50'
+                    }`}
+                  >
+                    <span className="font-medium">{d.label}</span>
+                    <span className="block text-xs mt-0.5 opacity-70">{d.desc}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-purple-200 mb-2">{t('customize.colors')}</label>
               <div className="flex flex-wrap gap-2 mb-3">
                 {COLOR_PRESETS.map((p) => (
                   <button
-                    key={p.label}
+                    key={p.key}
                     type="button"
                     onClick={() => {
                       setPrimaryColor(p.primary)
                       setSecondaryColor(p.secondary)
                     }}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs transition-colors ${
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs transition-all duration-200 ${
                       primaryColor === p.primary && secondaryColor === p.secondary
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-slate-800 text-purple-300 border border-purple-900/50 hover:border-purple-600'
+                        ? 'bg-purple-600 text-white shadow-md shadow-purple-600/20'
+                        : 'bg-slate-800/80 text-purple-300 border border-purple-900/40 hover:border-purple-600/50'
                     }`}
                   >
-                    <span className="w-3 h-3 rounded-full" style={{ background: p.primary }} />
-                    <span className="w-3 h-3 rounded-full" style={{ background: p.secondary }} />
-                    {p.label}
+                    <span className="w-3 h-3 rounded-full ring-1 ring-white/10" style={{ background: p.primary }} />
+                    <span className="w-3 h-3 rounded-full ring-1 ring-white/10" style={{ background: p.secondary }} />
+                    {t(`customize.${p.key}`)}
                   </button>
                 ))}
               </div>
               <div className="flex gap-4">
                 <label className="flex items-center gap-2 text-xs text-purple-400">
-                  Principal
+                  {t('customize.colorPrimary')}
                   <input
                     type="color"
                     value={primaryColor}
@@ -190,7 +239,7 @@ export default function CustomizePage() {
                   />
                 </label>
                 <label className="flex items-center gap-2 text-xs text-purple-400">
-                  Secundario
+                  {t('customize.colorSecondary')}
                   <input
                     type="color"
                     value={secondaryColor}
@@ -203,19 +252,23 @@ export default function CustomizePage() {
           </div>
 
           {/* Live config preview card */}
-          <div className="bg-slate-800/60 border border-purple-900/30 rounded-xl p-5 h-fit">
-            <h3 className="text-white font-semibold mb-3">Tu regalo incluirá:</h3>
+          <div className="glass-card rounded-xl p-5 h-fit">
+            <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+              <span className="w-5 h-5 rounded bg-purple-600/20 flex items-center justify-center text-[10px]">🎁</span>
+              {t('customize.giftIncludes')}
+            </h3>
             <dl className="space-y-2 text-sm">
-              <ConfigRow label="Para" value={gameConfig.recipientName} />
-              <ConfigRow label="De" value={gameConfig.senderName} />
-              <ConfigRow label="Dedicatoria" value={gameConfig.dedication} />
-              <ConfigRow label="Temática" value={THEMES.find((t) => t.value === theme)?.label ?? theme} />
+              <ConfigRow label={t('customize.labelFor')} value={gameConfig.recipientName} />
+              <ConfigRow label={t('customize.labelFrom')} value={gameConfig.senderName} />
+              <ConfigRow label={t('customize.labelDedication')} value={gameConfig.dedication} />
+              <ConfigRow label={t('customize.labelTheme')} value={THEMES.find((th) => th.value === theme)?.label ?? theme} />
+              <ConfigRow label={t('customize.labelDifficulty')} value={DIFFICULTIES.find((d) => d.value === difficulty)?.label ?? difficulty} />
               <ConfigRow
-                label="Colores"
+                label={t('customize.labelColors')}
                 value={
                   <span className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-full inline-block" style={{ background: primaryColor }} />
-                    <span className="w-4 h-4 rounded-full inline-block" style={{ background: secondaryColor }} />
+                    <span className="w-4 h-4 rounded-full inline-block ring-1 ring-white/10" style={{ background: primaryColor }} />
+                    <span className="w-4 h-4 rounded-full inline-block ring-1 ring-white/10" style={{ background: secondaryColor }} />
                   </span>
                 }
               />
@@ -227,9 +280,9 @@ export default function CustomizePage() {
                 setPreviewKey((k) => k + 1)
                 setStep('preview')
               }}
-              className="mt-5 w-full bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-purple-600 text-white font-semibold py-2.5 rounded-xl transition-colors"
+              className="mt-5 w-full bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-purple-600 text-white font-semibold py-2.5 rounded-xl transition-all duration-200 hover:shadow-lg hover:shadow-purple-600/20 active:scale-[0.98]"
             >
-              {isValid ? 'Ver vista previa' : 'Completa todos los campos'}
+              {isValid ? t('customize.viewPreview') : t('customize.completeFields')}
             </button>
           </div>
         </div>
@@ -237,28 +290,26 @@ export default function CustomizePage() {
 
       {/* Step 2: Preview */}
       {step === 'preview' && (
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 items-start">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 items-start animate-slide-up">
           <div className="w-full lg:w-auto lg:shrink-0 lg:h-[calc(100vh-12rem)] lg:aspect-[2/3]">
-            <PhaserGame key={previewKey} config={gameConfig} className="w-full h-full max-w-[400px] mx-auto lg:mx-0" />
+            <PhaserGame key={previewKey} config={gameConfig} gameType={game.gameType} className="w-full h-full max-w-[400px] mx-auto lg:mx-0" />
           </div>
           <div className="flex-1 min-w-0 lg:py-4 space-y-4">
-            <p className="text-purple-300 text-sm">
-              Así se verá el juego para <strong className="text-white">{gameConfig.recipientName}</strong>.
-              Esta es una vista previa — el juego comprado tendrá un enlace exclusivo.
-            </p>
-            <div className="bg-slate-800/60 border border-purple-900/30 rounded-xl p-4">
-              <h3 className="text-white font-semibold mb-2 text-sm">Tu personalización:</h3>
+            <p className="text-purple-300/80 text-sm" dangerouslySetInnerHTML={{ __html: t('customize.previewDesc', { name: gameConfig.recipientName }) }} />
+            <div className="glass-card rounded-xl p-4">
+              <h3 className="text-white font-semibold mb-2 text-sm">{t('customize.yourCustomization')}</h3>
               <dl className="space-y-1.5 text-sm">
-                <ConfigRow label="Para" value={gameConfig.recipientName} />
-                <ConfigRow label="De" value={gameConfig.senderName} />
-                <ConfigRow label="Dedicatoria" value={`"${gameConfig.dedication}"`} />
-                <ConfigRow label="Temática" value={THEMES.find((t) => t.value === theme)?.label ?? theme} />
+                <ConfigRow label={t('customize.labelFor')} value={gameConfig.recipientName} />
+                <ConfigRow label={t('customize.labelFrom')} value={gameConfig.senderName} />
+                <ConfigRow label={t('customize.labelDedication')} value={`"${gameConfig.dedication}"`} />
+                <ConfigRow label={t('customize.labelTheme')} value={THEMES.find((th) => th.value === theme)?.label ?? theme} />
+                <ConfigRow label={t('customize.labelDifficulty')} value={DIFFICULTIES.find((d) => d.value === difficulty)?.label ?? difficulty} />
                 <ConfigRow
-                  label="Colores"
+                  label={t('customize.labelColors')}
                   value={
                     <span className="flex items-center gap-2">
-                      <span className="w-4 h-4 rounded-full inline-block" style={{ background: primaryColor }} />
-                      <span className="w-4 h-4 rounded-full inline-block" style={{ background: secondaryColor }} />
+                      <span className="w-4 h-4 rounded-full inline-block ring-1 ring-white/10" style={{ background: primaryColor }} />
+                      <span className="w-4 h-4 rounded-full inline-block ring-1 ring-white/10" style={{ background: secondaryColor }} />
                     </span>
                   }
                 />
@@ -268,16 +319,16 @@ export default function CustomizePage() {
               <button
                 type="button"
                 onClick={() => setStep('form')}
-                className="border border-purple-600 text-purple-300 hover:bg-purple-900/30 font-semibold px-6 py-2.5 rounded-xl transition-colors"
+                className="border border-purple-600/40 text-purple-300 hover:text-white hover:border-purple-500/60 hover:bg-purple-900/20 font-semibold px-6 py-2.5 rounded-xl transition-all duration-200"
               >
-                Editar
+                {t('customize.edit')}
               </button>
               <button
                 type="button"
                 onClick={() => setStep('summary')}
-                className="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-6 py-2.5 rounded-xl transition-colors"
+                className="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-6 py-2.5 rounded-xl transition-all duration-200 hover:shadow-lg hover:shadow-purple-600/20 active:scale-[0.98]"
               >
-                Continuar a resumen
+                {t('customize.continueToSummary')}
               </button>
             </div>
           </div>
@@ -286,69 +337,74 @@ export default function CustomizePage() {
 
       {/* Step 3: Summary + Buyer Info */}
       {step === 'summary' && (
-        <div className="max-w-lg mx-auto">
-          <div className="bg-slate-800/60 border border-purple-900/30 rounded-xl p-6 space-y-4">
-            <h2 className="text-xl font-bold text-white">Resumen de tu pedido</h2>
-            <div className="border-t border-purple-900/30 pt-4 space-y-2 text-sm">
-              <ConfigRow label="Juego" value={game.name} />
-              <ConfigRow label="Para" value={gameConfig.recipientName} />
-              <ConfigRow label="De" value={gameConfig.senderName} />
-              <ConfigRow label="Dedicatoria" value={`"${gameConfig.dedication}"`} />
-              <ConfigRow label="Temática" value={THEMES.find((t) => t.value === theme)?.label ?? theme} />
+        <div className="max-w-lg mx-auto animate-slide-up">
+          <div className="glass-card rounded-xl p-6 space-y-4">
+            <h2 className="text-xl font-bold text-white tracking-tight">{t('customize.orderSummary')}</h2>
+            <div className="border-t border-purple-900/20 pt-4 space-y-2 text-sm">
+              <ConfigRow label={t('customize.labelGame')} value={gameName} />
+              <ConfigRow label={t('customize.labelFor')} value={gameConfig.recipientName} />
+              <ConfigRow label={t('customize.labelFrom')} value={gameConfig.senderName} />
+              <ConfigRow label={t('customize.labelDedication')} value={`"${gameConfig.dedication}"`} />
+              <ConfigRow label={t('customize.labelTheme')} value={THEMES.find((th) => th.value === theme)?.label ?? theme} />
+              <ConfigRow label={t('customize.labelDifficulty')} value={DIFFICULTIES.find((d) => d.value === difficulty)?.label ?? difficulty} />
               <ConfigRow
-                label="Colores"
+                label={t('customize.labelColors')}
                 value={
                   <span className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-full inline-block" style={{ background: primaryColor }} />
-                    <span className="w-4 h-4 rounded-full inline-block" style={{ background: secondaryColor }} />
+                    <span className="w-4 h-4 rounded-full inline-block ring-1 ring-white/10" style={{ background: primaryColor }} />
+                    <span className="w-4 h-4 rounded-full inline-block ring-1 ring-white/10" style={{ background: secondaryColor }} />
                   </span>
                 }
               />
             </div>
-            <div className="border-t border-purple-900/30 pt-4 flex justify-between items-center">
-              <span className="text-purple-300">Total</span>
+            <div className="border-t border-purple-900/20 pt-4 flex justify-between items-center">
+              <span className="text-purple-300">{t('customize.total')}</span>
               <span className="text-2xl font-bold text-purple-400">{formatPriceMXN(game.priceMxn)}</span>
             </div>
 
-            <div className="border-t border-purple-900/30 pt-4 space-y-3">
-              <h3 className="text-white font-semibold text-sm">Tus datos de comprador</h3>
+            <div className="border-t border-purple-900/20 pt-4 space-y-3">
+              <h3 className="text-white font-semibold text-sm">{t('customize.buyerInfo')}</h3>
               <Field
-                label="Tu nombre"
+                label={t('customize.buyerName')}
                 value={buyerName}
                 onChange={v => setBuyerName(sanitizeText(v, 60))}
                 maxLength={60}
-                placeholder="Nombre completo"
+                placeholder={t('customize.buyerNamePlaceholder')}
                 required
               />
               <div>
-                <label className="block text-sm font-medium text-purple-200 mb-1">
-                  Tu email
+                <label className="block text-sm font-medium text-purple-200 mb-1.5">
+                  {t('customize.buyerEmail')}
                 </label>
                 <input
                   type="email"
                   value={buyerEmail}
                   onChange={e => setBuyerEmail(e.target.value)}
-                  placeholder="correo@ejemplo.com"
+                  placeholder={t('customize.buyerEmailPlaceholder')}
                   required
-                  className="w-full bg-slate-800 border border-purple-900/50 rounded-lg px-3 py-2 text-white placeholder-purple-600 text-sm focus:outline-none focus:border-purple-500"
+                  className="w-full bg-slate-800/80 border border-purple-900/40 rounded-xl px-3.5 py-2.5 text-white placeholder-purple-700 text-sm focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/20 transition-colors"
                 />
               </div>
             </div>
 
-            {submitError && <p className="text-red-400 text-sm">{submitError}</p>}
+            {submitError && (
+              <div className="bg-red-900/20 border border-red-700/30 rounded-lg px-3 py-2 text-sm text-red-300">
+                {submitError}
+              </div>
+            )}
 
             <div className="flex flex-col gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setStep('preview')}
-                className="border border-purple-600 text-purple-300 hover:bg-purple-900/30 font-semibold py-2.5 rounded-xl text-center transition-colors"
+                className="border border-purple-600/40 text-purple-300 hover:text-white hover:border-purple-500/60 hover:bg-purple-900/20 font-semibold py-2.5 rounded-xl text-center transition-all duration-200"
               >
-                Volver a vista previa
+                {t('customize.backToPreview')}
               </button>
               <button
                 type="button"
                 disabled={submitting || !buyerName.trim() || !buyerEmail.includes('@')}
-                className="bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-purple-600 text-white font-semibold py-2.5 rounded-xl transition-colors"
+                className="bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-purple-600 text-white font-semibold py-2.5 rounded-xl transition-all duration-200 hover:shadow-lg hover:shadow-purple-600/20 active:scale-[0.98]"
                 onClick={async () => {
                   setSubmitError('')
                   setSubmitting(true)
@@ -367,6 +423,7 @@ export default function CustomizePage() {
                           theme: gameConfig.theme,
                           primaryColor: gameConfig.primaryColor,
                           secondaryColor: gameConfig.secondaryColor,
+                          difficulty: gameConfig.difficulty,
                         },
                       }),
                     })
@@ -375,22 +432,29 @@ export default function CustomizePage() {
                       if (data.errors) {
                         setSubmitError(Object.values(data.errors).join('. '))
                       } else {
-                        setSubmitError(data.error ?? 'Error al crear el pedido')
+                        setSubmitError(data.error ?? t('customize.submitError'))
                       }
                       return
                     }
-                    navigate(`/pedido/${data.orderNumber}`)
+                    navigate(`/order/${data.orderNumber}`)
                   } catch {
-                    setSubmitError('Error de conexión. Intenta de nuevo.')
+                    setSubmitError(t('customize.connectionError'))
                   } finally {
                     setSubmitting(false)
                   }
                 }}
               >
-                {submitting ? 'Enviando...' : `Solicitar compra — ${formatPriceMXN(game.priceMxn)}`}
+                {submitting ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    {t('customize.submitting')}
+                  </span>
+                ) : (
+                  t('customize.submitOrder', { price: formatPriceMXN(game.priceMxn) })
+                )}
               </button>
-              <p className="text-xs text-purple-500 text-center">
-                Al solicitar la compra recibirás instrucciones de pago. No se realiza ningún cobro automático.
+              <p className="text-xs text-purple-500/70 text-center">
+                {t('customize.submitNote')}
               </p>
             </div>
           </div>
@@ -417,8 +481,8 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-purple-200 mb-1">
-        {label} <span className="text-purple-500">({value.length}/{maxLength})</span>
+      <label className="block text-sm font-medium text-purple-200 mb-1.5">
+        {label} <span className="text-purple-500/60">({value.length}/{maxLength})</span>
       </label>
       <input
         type="text"
@@ -427,7 +491,7 @@ function Field({
         maxLength={maxLength}
         placeholder={placeholder}
         required={required}
-        className="w-full bg-slate-800 border border-purple-900/50 rounded-lg px-3 py-2 text-white placeholder-purple-600 text-sm focus:outline-none focus:border-purple-500"
+        className="w-full bg-slate-800/80 border border-purple-900/40 rounded-xl px-3.5 py-2.5 text-white placeholder-purple-700 text-sm focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/20 transition-colors"
       />
     </div>
   )
@@ -436,7 +500,7 @@ function Field({
 function ConfigRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt className="text-purple-400 shrink-0">{label}</dt>
+      <dt className="text-purple-400/80 shrink-0">{label}</dt>
       <dd className="text-white text-right">{value}</dd>
     </div>
   )

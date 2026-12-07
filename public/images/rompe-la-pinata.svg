@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" rx="16" fill="#1e1b4b"/>
+  <rect x="20" y="20" width="360" height="260" rx="12" fill="#312e81" opacity="0.5"/>
+  <!-- Rope -->
+  <line x1="200" y1="30" x2="200" y2="80" stroke="#6366f1" stroke-width="3"/>
+  <!-- Piñata body -->
+  <ellipse cx="200" cy="140" rx="55" ry="45" fill="#388e3c"/>
+  <!-- Piñata decorations -->
+  <rect x="160" y="110" width="8" height="8" fill="#cddc39" opacity="0.8"/>
+  <rect x="180" y="105" width="8" height="8" fill="#cddc39" opacity="0.8"/>
+  <rect x="200" y="110" width="8" height="8" fill="#cddc39" opacity="0.8"/>
+  <rect x="220" y="105" width="8" height="8" fill="#cddc39" opacity="0.8"/>
+  <rect x="170" y="125" width="8" height="8" fill="#cddc39" opacity="0.8"/>
+  <rect x="190" y="130" width="8" height="8" fill="#cddc39" opacity="0.8"/>
+  <rect x="210" y="125" width="8" height="8" fill="#cddc39" opacity="0.8"/>
+  <rect x="175" y="145" width="8" height="8" fill="#cddc39" opacity="0.8"/>
+  <rect x="195" y="150" width="8" height="8" fill="#cddc39" opacity="0.8"/>
+  <rect x="215" y="145" width="8" height="8" fill="#cddc39" opacity="0.8"/>
+  <!-- Cones -->
+  <polygon points="145,140 125,125 145,125" fill="#388e3c" opacity="0.9"/>
+  <polygon points="255,140 275,125 255,125" fill="#388e3c" opacity="0.9"/>
+  <polygon points="195,185 205,185 200,210" fill="#388e3c" opacity="0.9"/>
+  <!-- Streamers -->
+  <line x1="175" y1="185" x2="170" y2="210" stroke="#fbbf24" stroke-width="2"/>
+  <line x1="185" y1="185" x2="182" y2="215" stroke="#f472b6" stroke-width="2"/>
+  <line x1="210" y1="185" x2="215" y2="210" stroke="#60a5fa" stroke-width="2"/>
+  <line x1="220" y1="185" x2="225" y2="215" stroke="#fb923c" stroke-width="2"/>
+  <!-- Confetti -->
+  <rect x="100" y="200" width="6" height="4" fill="#fbbf24" opacity="0.7" transform="rotate(30 103 202)"/>
+  <rect x="280" y="190" width="6" height="4" fill="#f472b6" opacity="0.7" transform="rotate(-20 283 192)"/>
+  <rect x="120" y="240" width="5" height="3" fill="#60a5fa" opacity="0.6" transform="rotate(45 122 241)"/>
+  <rect x="260" y="230" width="5" height="3" fill="#34d399" opacity="0.6" transform="rotate(-15 262 231)"/>
+  <!-- Progress bar -->
+  <rect x="100" y="250" width="200" height="14" rx="7" fill="#312e81" stroke="#6366f1" stroke-width="1.5"/>
+  <rect x="102" y="252" width="120" height="10" rx="5" fill="#388e3c"/>
+  <!-- Stars -->
+  <circle cx="50" cy="45" r="2" fill="#c084fc" opacity="0.5"/>
+  <circle cx="350" cy="55" r="1.5" fill="#c084fc" opacity="0.4"/>
+</svg>

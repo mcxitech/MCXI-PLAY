@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { useTranslation, Trans } from 'react-i18next'
 import { formatPriceMXN } from '@/lib/constants'
 
 interface OrderInfo {
@@ -9,40 +10,52 @@ interface OrderInfo {
   gameName: string
   createdAt: string
   giftSlug?: string
-  buyerToken?: string
-}
-
-const STATUS_MAP: Record<string, { label: string; color: string }> = {
-  pending: { label: 'Pendiente de pago', color: 'text-yellow-400' },
-  paid: { label: 'Pago confirmado — en proceso', color: 'text-blue-400' },
-  activated: { label: 'Activado — ¡listo para regalar!', color: 'text-green-400' },
-  cancelled: { label: 'Cancelado', color: 'text-red-400' },
 }
 
 export default function OrderConfirmationPage() {
+  const { t } = useTranslation()
   const { orderNumber } = useParams<{ orderNumber: string }>()
   const [order, setOrder] = useState<OrderInfo | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
+  const STATUS_MAP: Record<string, { label: string; color: string }> = {
+    pending: { label: t('order.statusPending'), color: 'text-yellow-400' },
+    paid: { label: t('order.statusPaid'), color: 'text-blue-400' },
+    activated: { label: t('order.statusActivated'), color: 'text-green-400' },
+    cancelled: { label: t('order.statusCancelled'), color: 'text-red-400' },
+  }
+
   useEffect(() => {
     if (!orderNumber) return
     fetch(`/api/orders/${orderNumber}`)
       .then(async res => {
-        if (!res.ok) throw new Error('Pedido no encontrado')
+        if (!res.ok) throw new Error(t('order.notFound'))
         return res.json() as Promise<OrderInfo>
       })
       .then(setOrder)
       .catch(err => setError(err instanceof Error ? err.message : 'Error'))
       .finally(() => setLoading(false))
-  }, [orderNumber])
+  }, [orderNumber, t])
 
-  if (loading) return <div className="max-w-2xl mx-auto px-4 py-20 text-center text-slate-400">Cargando...</div>
-  if (error || !order) {
+  if (loading) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold text-white mb-4">{error || 'Pedido no encontrado'}</h1>
-        <Link to="/" className="text-purple-400 hover:underline">Volver al inicio</Link>
+        <div className="inline-flex items-center gap-3 text-purple-300">
+          <div className="w-5 h-5 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
+          <span>{t('order.loading')}</span>
+        </div>
+      </div>
+    )
+  }
+
+  if (error || !order) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-20 text-center animate-fade-in">
+        <h1 className="text-2xl font-bold text-white mb-4">{error || t('order.notFound')}</h1>
+        <Link to="/" className="text-purple-400 hover:text-purple-300 hover:underline transition-colors">
+          {t('common.backToHome')}
+        </Link>
       </div>
     )
   }
@@ -50,45 +63,46 @@ export default function OrderConfirmationPage() {
   const status = STATUS_MAP[order.status] ?? { label: order.status, color: 'text-white' }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-10 md:py-16">
-      <div className="bg-slate-800/60 border border-purple-900/30 rounded-xl p-6 md:p-8 space-y-6">
+    <div className="max-w-2xl mx-auto px-4 py-10 md:py-16 animate-slide-up">
+      <div className="glass-card rounded-xl p-6 md:p-8 space-y-6">
         {order.status === 'pending' && (
           <>
             <div className="text-center">
               <div className="text-4xl mb-3">📋</div>
-              <h1 className="text-2xl font-bold text-white">¡Pedido registrado!</h1>
-              <p className="text-purple-300 mt-1">Tu solicitud de compra fue recibida.</p>
+              <h1 className="text-2xl font-bold text-white tracking-tight">{t('order.registered')}</h1>
+              <p className="text-purple-300/80 mt-1">{t('order.registeredDesc')}</p>
             </div>
 
-            <div className="bg-slate-900/60 rounded-lg p-4 space-y-2 text-sm">
+            <div className="bg-slate-900/50 rounded-xl p-4 space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-purple-400">Número de pedido</span>
+                <span className="text-purple-400/80">{t('order.orderNumber')}</span>
                 <span className="text-white font-mono font-bold">{order.orderNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-purple-400">Juego</span>
+                <span className="text-purple-400/80">{t('order.game')}</span>
                 <span className="text-white">{order.gameName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-purple-400">Total</span>
+                <span className="text-purple-400/80">{t('order.total')}</span>
                 <span className="text-white font-bold">{formatPriceMXN(order.priceMxn)}</span>
               </div>
             </div>
 
-            <div className="bg-purple-900/20 border border-purple-800/50 rounded-lg p-4 space-y-3">
-              <h2 className="text-white font-semibold">Instrucciones de pago</h2>
-              <p className="text-purple-200 text-sm">
-                Realiza una transferencia SPEI por <strong className="text-white">{formatPriceMXN(order.priceMxn)}</strong> a:
+            <div className="bg-purple-900/15 border border-purple-800/30 rounded-xl p-5 space-y-3">
+              <h2 className="text-white font-semibold">{t('order.paymentTitle')}</h2>
+              <p className="text-purple-200/80 text-sm">
+                <Trans i18nKey="order.paymentDesc" values={{ amount: formatPriceMXN(order.priceMxn) }}>
+                  Make a transfer for <strong className="text-white">placeholder</strong> to:
+                </Trans>
               </p>
-              <div className="bg-slate-900/80 rounded p-3 text-sm space-y-1">
-                <p className="text-purple-300">Banco: <span className="text-white">Por confirmar</span></p>
-                <p className="text-purple-300">CLABE: <span className="text-white">Por confirmar</span></p>
-                <p className="text-purple-300">Beneficiario: <span className="text-white">MCXI Technologies</span></p>
-                <p className="text-purple-300">Referencia: <span className="text-white font-mono">{order.orderNumber}</span></p>
+              <div className="bg-slate-900/60 rounded-lg p-3 text-sm space-y-1.5">
+                <p className="text-purple-300/80">{t('order.bank')}: <span className="text-white">{t('order.tbc')}</span></p>
+                <p className="text-purple-300/80">{t('order.clabe')}: <span className="text-white">{t('order.tbc')}</span></p>
+                <p className="text-purple-300/80">{t('order.beneficiary')}: <span className="text-white">MCXI Technologies</span></p>
+                <p className="text-purple-300/80">{t('order.reference')}: <span className="text-white font-mono">{order.orderNumber}</span></p>
               </div>
-              <p className="text-purple-400 text-xs">
-                Una vez confirmado tu pago, activaremos tu regalo y recibirás el enlace para compartirlo.
-                Guarda tu número de pedido para consultar el estado.
+              <p className="text-purple-400/60 text-xs leading-relaxed">
+                {t('order.paymentNote')}
               </p>
             </div>
           </>
@@ -97,8 +111,8 @@ export default function OrderConfirmationPage() {
         {order.status === 'paid' && (
           <div className="text-center space-y-3">
             <div className="text-4xl">✅</div>
-            <h1 className="text-2xl font-bold text-white">Pago confirmado</h1>
-            <p className="text-purple-300">Tu pago fue recibido. Estamos preparando tu regalo personalizado.</p>
+            <h1 className="text-2xl font-bold text-white tracking-tight">{t('order.paidTitle')}</h1>
+            <p className="text-purple-300/80">{t('order.paidDesc')}</p>
           </div>
         )}
 
@@ -106,33 +120,21 @@ export default function OrderConfirmationPage() {
           <div className="space-y-4">
             <div className="text-center">
               <div className="text-4xl">🎉</div>
-              <h1 className="text-2xl font-bold text-white">¡Tu regalo está listo!</h1>
-              <p className="text-purple-300 mt-1">Comparte este enlace con la persona especial:</p>
+              <h1 className="text-2xl font-bold text-white tracking-tight">{t('order.activatedTitle')}</h1>
+              <p className="text-purple-300/80 mt-1">{t('order.activatedDesc')}</p>
             </div>
 
             {order.giftSlug && (
-              <div className="bg-slate-900/80 rounded-lg p-4 text-center">
-                <p className="text-xs text-purple-400 mb-1">Enlace del destinatario</p>
+              <div className="bg-slate-900/60 rounded-xl p-4 text-center">
+                <p className="text-xs text-purple-400/60 mb-1">{t('order.recipientLink')}</p>
                 <p className="text-purple-300 font-mono text-sm break-all">
-                  {window.location.origin}/regalo/{order.giftSlug}
+                  {window.location.origin}/gift/{order.giftSlug}
                 </p>
               </div>
             )}
 
-            {order.buyerToken && (
-              <div className="bg-slate-900/80 rounded-lg p-4 text-center">
-                <p className="text-xs text-purple-400 mb-1">Tu panel de gestión (privado)</p>
-                <Link
-                  to={`/mi-regalo/${order.buyerToken}`}
-                  className="text-purple-400 hover:underline font-mono text-sm break-all"
-                >
-                  {window.location.origin}/mi-regalo/{order.buyerToken}
-                </Link>
-              </div>
-            )}
-
-            <p className="text-purple-500 text-xs text-center">
-              Guarda ambos enlaces. El enlace del destinatario es el que compartes. El panel de gestión es solo para ti.
+            <p className="text-purple-500/60 text-xs text-center leading-relaxed">
+              {t('order.activatedNote')}
             </p>
           </div>
         )}
@@ -140,18 +142,20 @@ export default function OrderConfirmationPage() {
         {order.status === 'cancelled' && (
           <div className="text-center space-y-3">
             <div className="text-4xl">❌</div>
-            <h1 className="text-2xl font-bold text-white">Pedido cancelado</h1>
-            <p className="text-purple-300">Este pedido fue cancelado.</p>
+            <h1 className="text-2xl font-bold text-white tracking-tight">{t('order.cancelledTitle')}</h1>
+            <p className="text-purple-300/80">{t('order.cancelledDesc')}</p>
           </div>
         )}
 
-        <div className="flex justify-between items-center pt-2 border-t border-purple-900/30">
-          <span className="text-sm text-purple-400">Estado:</span>
+        <div className="flex justify-between items-center pt-2 border-t border-purple-900/20">
+          <span className="text-sm text-purple-400/80">{t('order.status')}</span>
           <span className={`text-sm font-medium ${status.color}`}>{status.label}</span>
         </div>
 
         <div className="text-center pt-2">
-          <Link to="/" className="text-purple-400 hover:underline text-sm">Volver al inicio</Link>
+          <Link to="/" className="text-purple-400 hover:text-purple-300 hover:underline text-sm transition-colors">
+            {t('common.backToHome')}
+          </Link>
         </div>
       </div>
     </div>

@@ -1,3 +1,5 @@
+export type Difficulty = 'easy' | 'normal' | 'hard'
+
 export interface GameConfig {
   recipientName: string
   senderName: string
@@ -5,6 +7,9 @@ export interface GameConfig {
   theme: 'romantic' | 'birthday' | 'friendship'
   primaryColor: string
   secondaryColor: string
+  difficulty: Difficulty
+  isDemo?: boolean
+  isPreview?: boolean
 }
 
 export const DEFAULT_CONFIG: GameConfig = {
@@ -14,6 +19,7 @@ export const DEFAULT_CONFIG: GameConfig = {
   theme: 'romantic',
   primaryColor: '#e91e63',
   secondaryColor: '#9c27b0',
+  difficulty: 'easy',
 }
 
 export function hexToNumber(hex: string): number {

@@ -2,14 +2,52 @@ import Phaser from 'phaser'
 import BootScene from './BootScene'
 import MainScene from './MainScene'
 import VictoryScene from './VictoryScene'
+import MemoryScene from './MemoryScene'
+import CatcherScene from './CatcherScene'
+import PinataScene from './PinataScene'
+import SnakeScene from './SnakeScene'
+import SimonScene from './SimonScene'
+import BreakerScene from './BreakerScene'
+import BalloonScene from './BalloonScene'
+import TiltScene from './TiltScene'
+import ShakeScene from './ShakeScene'
 import type { GameConfig } from './config'
+
+function getScenesForGameType(gameType: string): (typeof Phaser.Scene)[] {
+  switch (gameType) {
+    case 'memory-match':
+      return [BootScene, MemoryScene, VictoryScene]
+    case 'star-catcher':
+      return [BootScene, CatcherScene, VictoryScene]
+    case 'pinata-smash':
+      return [BootScene, PinataScene, VictoryScene]
+    case 'gift-snake':
+      return [BootScene, SnakeScene, VictoryScene]
+    case 'simon-says':
+      return [BootScene, SimonScene, VictoryScene]
+    case 'brick-breaker':
+      return [BootScene, BreakerScene, VictoryScene]
+    case 'balloon-pop':
+      return [BootScene, BalloonScene, VictoryScene]
+    case 'tilt-labyrinth':
+      return [BootScene, TiltScene, VictoryScene]
+    case 'shake-gift':
+      return [BootScene, ShakeScene, VictoryScene]
+    default:
+      return [BootScene, MainScene, VictoryScene]
+  }
+}
 
 export function createGame(
   parent: HTMLElement,
   config?: Partial<GameConfig>,
+  gameType?: string,
 ): Phaser.Game {
+  const scenes = getScenesForGameType(gameType ?? 'catch-hearts')
+  const isPreview = !!config?.isPreview
+
   const game = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: isPreview ? Phaser.CANVAS : Phaser.AUTO,
     parent,
     width: 400,
     height: 600,
@@ -25,16 +63,25 @@ export function createGame(
         debug: false,
       },
     },
-    scene: [BootScene, MainScene, VictoryScene],
+    scene: scenes,
     audio: {
-      disableWebAudio: false,
+      disableWebAudio: isPreview,
     },
+    input: {
+      touch: !isPreview,
+      mouse: !isPreview,
+    },
+    banner: false,
   })
 
   game.registry.set('gameConfig', config)
 
   game.events.on('ready', () => {
-    game.scene.start('Boot')
+    if (isPreview) {
+      game.scene.start('Main', { config })
+    } else {
+      game.scene.start('Boot')
+    }
   })
 
   return game

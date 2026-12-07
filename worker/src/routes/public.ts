@@ -42,6 +42,10 @@ export async function handlePublicRoutes(
 
   // POST /api/orders
   if (method === 'POST' && pathname === '/api/orders') {
+    const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown'
+    const allowed = await repo.checkRateLimit(`order:${ip}`, 10, 60 * 60 * 1000)
+    if (!allowed) return jsonError('Demasiadas solicitudes. Intenta más tarde.', 429)
+
     const body = await readJson(request)
     const result = validateOrderInput(body)
     if (result.errors) return json({ errors: result.errors }, 422)
@@ -89,7 +93,6 @@ export async function handlePublicRoutes(
       const gift = await repo.getGiftByOrderId(order.id)
       if (gift) {
         response['giftSlug'] = gift.public_slug
-        response['buyerToken'] = gift.buyer_token
       }
     }
 
@@ -104,9 +107,13 @@ export async function handlePublicRoutes(
 
     await repo.incrementPlayCount(gift.id)
 
+    const order = await repo.getOrderById(gift.order_id)
+    const template = order ? await repo.getTemplateById(order.template_id) : null
+
     return json({
       config: JSON.parse(gift.config),
       playCount: gift.play_count + 1,
+      gameType: template?.game_type ?? 'catch-hearts',
     })
   }
 
@@ -125,6 +132,7 @@ export async function handlePublicRoutes(
       playCount: gift.play_count,
       active: Boolean(gift.active),
       gameName: template?.name ?? 'Juego',
+      gameType: template?.game_type ?? 'catch-hearts',
       orderNumber: order?.order_number,
       createdAt: gift.created_at,
     })

@@ -18,6 +18,8 @@ function loadJSZip(): Promise<JSZipConstructor> {
   jsZipPromise = new Promise((resolve, reject) => {
     const script = document.createElement('script')
     script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+    script.integrity = 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG'
+    script.crossOrigin = 'anonymous'
     script.onload = () => {
       const JSZip = (window as unknown as Record<string, unknown>)['JSZip'] as JSZipConstructor
       resolve(JSZip)
@@ -32,6 +34,7 @@ export async function downloadGiftZip(
   config: GameConfig,
   gameName: string,
   orderNumber: string,
+  gameType?: string,
 ): Promise<void> {
   const JSZip = await loadJSZip()
   const zip = new JSZip()
@@ -39,7 +42,7 @@ export async function downloadGiftZip(
   const folderName = `regalo-${orderNumber}`
   const folder = zip.folder(folderName)
 
-  folder.file('index.html', generateStandaloneHTML(config, gameName))
+  folder.file('index.html', generateStandaloneHTML(config, gameName, gameType))
   folder.file('config.json', JSON.stringify(config, null, 2))
   folder.file('README.txt', generateReadme(gameName, config.recipientName))
   folder.file('LICENCIA.txt', generateLicense())

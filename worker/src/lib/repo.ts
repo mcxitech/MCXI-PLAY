@@ -156,6 +156,34 @@ export class Repo {
     }
   }
 
+  async activateOrderAtomically(orderId: string, config: PersonalizationInput): Promise<Gift> {
+    const id = ulid()
+    const publicSlug = generatePublicSlug()
+    const buyerToken = generateBuyerToken()
+    const now = new Date().toISOString()
+    const configJson = JSON.stringify(config)
+    const auditId = ulid()
+
+    await this.db.batch([
+      this.db.prepare(
+        `INSERT INTO gifts (id, order_id, public_slug, buyer_token, config, active, play_count, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, 1, 0, ?, ?)`
+      ).bind(id, orderId, publicSlug, buyerToken, configJson, now, now),
+      this.db.prepare(
+        `UPDATE orders SET status = 'activated', updated_at = ? WHERE id = ? AND status = 'paid'`
+      ).bind(now, orderId),
+      this.db.prepare(
+        `INSERT INTO audit_log (id, action, entity_type, entity_id, details, performed_by, created_at)
+         VALUES (?, 'gift.activated', 'order', ?, ?, 'admin', ?)`
+      ).bind(auditId, orderId, JSON.stringify({ giftId: id, publicSlug }), now),
+    ])
+
+    return {
+      id, order_id: orderId, public_slug: publicSlug, buyer_token: buyerToken,
+      config: configJson, active: 1, play_count: 0, created_at: now, updated_at: now,
+    }
+  }
+
   async getGiftByPublicSlug(slug: string): Promise<Gift | null> {
     return this.db.prepare('SELECT * FROM gifts WHERE public_slug = ? AND active = 1').bind(slug).first<Gift>()
   }
@@ -268,5 +296,22 @@ export class Repo {
   async listAuditLog(limit: number): Promise<unknown[]> {
     const r = await this.db.prepare('SELECT * FROM audit_log ORDER BY created_at DESC LIMIT ?').bind(limit).all()
     return r.results
+  }
+
+  async checkRateLimit(key: string, maxAttempts: number, windowMs: number): Promise<boolean> {
+    const now = Date.now()
+    const entry = await this.db.prepare('SELECT count, reset_at FROM rate_limits WHERE key = ?').bind(key).first<{ count: number; reset_at: number }>()
+
+    if (!entry || now > entry.reset_at) {
+      await this.db.prepare(
+        'INSERT INTO rate_limits (key, count, reset_at) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = 1, reset_at = ?'
+      ).bind(key, now + windowMs, now + windowMs).run()
+      return true
+    }
+
+    if (entry.count >= maxAttempts) return false
+
+    await this.db.prepare('UPDATE rate_limits SET count = count + 1 WHERE key = ?').bind(key).run()
+    return true
   }
 }

@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import ScrollToTop from '@/components/ScrollToTop'
 import Layout from '@/components/Layout'
 import AdminLayout from '@/components/AdminLayout'
 import HomePage from '@/pages/HomePage'
@@ -10,6 +11,7 @@ import CustomizePage from '@/pages/CustomizePage'
 import OrderConfirmationPage from '@/pages/OrderConfirmationPage'
 import GiftPlayPage from '@/pages/GiftPlayPage'
 import BuyerManagePage from '@/pages/BuyerManagePage'
+import NotFoundPage from '@/pages/NotFoundPage'
 import AdminLoginPage from '@/pages/admin/AdminLoginPage'
 import AdminDashboard from '@/pages/admin/AdminDashboard'
 import AdminOrders from '@/pages/admin/AdminOrders'
@@ -20,28 +22,19 @@ import AdminAuditLog from '@/pages/admin/AdminAuditLog'
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
-          <Route path="juego/:slug" element={<GameDetailPage />} />
+          <Route path="game/:slug" element={<GameDetailPage />} />
           <Route path="demo/:slug" element={<DemoPage />} />
-          <Route path="personalizar/:slug" element={<CustomizePage />} />
-          <Route path="pedido/:orderNumber" element={<OrderConfirmationPage />} />
-          <Route path="regalo/:publicSlug" element={<GiftPlayPage />} />
-          <Route path="mi-regalo/:buyerToken" element={<BuyerManagePage />} />
-          <Route path="privacidad" element={<PrivacyPage />} />
-          <Route path="condiciones" element={<TermsPage />} />
-          <Route
-            path="*"
-            element={
-              <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-                <h1 className="text-3xl font-bold text-white mb-4">Página no encontrada</h1>
-                <a href="/" className="text-purple-400 hover:text-purple-300 underline">
-                  Volver al inicio
-                </a>
-              </div>
-            }
-          />
+          <Route path="customize/:slug" element={<CustomizePage />} />
+          <Route path="order/:orderNumber" element={<OrderConfirmationPage />} />
+          <Route path="gift/:publicSlug" element={<GiftPlayPage />} />
+          <Route path="my-gift/:buyerToken" element={<BuyerManagePage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="terms" element={<TermsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route path="admin/login" element={<AdminLoginPage />} />
         <Route path="admin" element={<AdminLayout />}>

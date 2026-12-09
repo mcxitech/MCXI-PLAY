@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /mi-regalo/
+Disallow: /my-gift/
+Disallow: /regalo/
+Disallow: /gift/
+
+Sitemap: https://play.mcxi.dev/sitemap.xml

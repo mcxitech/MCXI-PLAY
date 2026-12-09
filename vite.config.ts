@@ -4,6 +4,9 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  define: {
+    __MCXI_FULL__: 'false',
+  },
   resolve: {
     alias: {
       '@': '/src',

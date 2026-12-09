@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">MCXI Play — Regalos que se juegan</title>
+  <desc id="desc">Crea un videojuego personalizado para regalar o invitar a tu evento.</desc>
+  <rect width="1200" height="630" fill="#0f172a"/>
+  <circle cx="1030" cy="70" r="280" fill="#7e22ce" opacity=".28"/>
+  <circle cx="180" cy="590" r="260" fill="#db2777" opacity=".2"/>
+  <rect x="88" y="92" width="1024" height="446" rx="34" fill="#1e1b4b" stroke="#a855f7" stroke-opacity=".45" stroke-width="3"/>
+  <text x="140" y="185" fill="#f0abfc" font-family="Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="5">MCXI PLAY</text>
+  <text x="140" y="300" fill="#fff" font-family="Arial, sans-serif" font-size="70" font-weight="800">Regalos que</text>
+  <text x="140" y="382" fill="#f9a8d4" font-family="Arial, sans-serif" font-size="70" font-weight="800">se juegan.</text>
+  <text x="140" y="456" fill="#ddd6fe" font-family="Arial, sans-serif" font-size="27">Un minijuego personalizado antes de tu mensaje.</text>
+  <g transform="translate(920 260)">
+    <rect x="-80" y="-80" width="160" height="160" rx="28" fill="#c026d3"/>
+    <path d="M-32-8h64v48h-64zM-18-8v-22h36v22M-48 10h16M32 10h16" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

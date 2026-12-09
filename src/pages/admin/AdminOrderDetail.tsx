@@ -92,6 +92,22 @@ export default function AdminOrderDetail() {
             )}
           </div>
         )}
+
+        {order.gifts && order.gifts.length > 0 && (
+          <div>
+            <h2 className="text-sm text-slate-400 mb-2">Enlaces de invitados ({order.gifts.length})</h2>
+            <div className="space-y-2">
+              {order.gifts.map((gift, index) => (
+                <div key={gift.orderItemId ?? gift.publicSlug} className="bg-slate-800 rounded p-3 text-sm">
+                  <p className="font-medium">Invitado {index + 1}{typeof gift.config.recipientName === 'string' ? `: ${gift.config.recipientName}` : ''}</p>
+                  <p className="text-slate-400 break-all">Enlace: <code className="text-purple-400">/regalo/{gift.publicSlug}</code></p>
+                  <p className="text-slate-400 break-all">Token comprador: <code className="text-purple-400">{gift.buyerToken}</code></p>
+                  <p className="text-slate-500">{gift.active ? 'Activo' : 'Desactivado'} · {gift.playCount} partidas</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="bg-slate-900 rounded-xl p-6 border border-slate-800 space-y-3">

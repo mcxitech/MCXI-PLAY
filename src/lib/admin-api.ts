@@ -26,11 +26,31 @@ export const adminApi = {
   },
   order: (id: string) => request<OrderDetail>(`/orders/${id}`),
   pay: (id: string, paymentNote?: string) => request<{ ok: boolean; status: string }>(`/orders/${id}/pay`, { method: 'PATCH', body: JSON.stringify({ paymentNote }) }),
-  activate: (id: string) => request<{ ok: boolean; status: string; publicSlug: string; buyerToken: string }>(`/orders/${id}/activate`, { method: 'PATCH' }),
+  activate: (id: string) => request<{ ok: boolean; status: string; publicSlug: string; buyerToken: string; gifts?: Array<{ publicSlug: string; buyerToken: string; orderItemId?: string | null }> }>(`/orders/${id}/activate`, { method: 'PATCH' }),
   cancel: (id: string) => request<{ ok: boolean; status: string }>(`/orders/${id}/cancel`, { method: 'PATCH' }),
   templates: () => request<TemplateAdmin[]>('/templates'),
   updateTemplate: (id: string, data: Record<string, unknown>) => request<{ ok: boolean }>(`/templates/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   audit: () => request<AuditEntry[]>('/audit'),
+  createPromotionalGift: (data: PromotionalGiftInput) => request<PromotionalGiftCreated>('/promotional-gifts', { method: 'POST', body: JSON.stringify(data) }),
+}
+
+export interface PromotionalGiftInput {
+  templateSlug: string
+  recipientName: string
+  senderName: string
+  dedication: string
+  theme: 'romantic' | 'birthday' | 'friendship'
+  primaryColor: string
+  secondaryColor: string
+  difficulty: 'easy' | 'normal' | 'hard'
+}
+
+export interface PromotionalGiftCreated {
+  ok: boolean
+  orderNumber: string
+  publicSlug: string
+  buyerToken: string
+  templateName: string
 }
 
 export interface Stats {
@@ -64,6 +84,7 @@ export interface OrderDetail {
   personalization: Record<string, unknown>
   buyer: { name: string; email: string } | null
   gift: { publicSlug: string; buyerToken: string; playCount: number; active: boolean } | null
+  gifts?: Array<{ publicSlug: string; buyerToken: string; orderItemId?: string | null; playCount: number; active: boolean; config: Record<string, unknown> }>
   templateName: string
   gameType: string
   created_at: string

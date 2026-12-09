@@ -2,13 +2,18 @@ import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import PhaserGame from '@/components/PhaserGame'
 import { DEFAULT_CONFIG } from '@/game/config'
-import { GAME_TEMPLATES, formatPriceMXN } from '@/lib/constants'
+import { DURATION_PLANS, formatPriceMXN } from '@/lib/constants'
+import { useTemplates } from '@/lib/useTemplates'
 import { GAME_KEY_MAP } from '@/lib/game-keys'
 
 export default function GameDetailPage() {
   const { t } = useTranslation()
   const { slug } = useParams<{ slug: string }>()
-  const game = GAME_TEMPLATES.find((g) => g.slug === slug)
+  const { templates, loading, error } = useTemplates()
+  const game = templates.find((g) => g.slug === slug)
+
+  if (loading) return <div className="max-w-4xl mx-auto px-4 py-20 text-center text-purple-300">Cargando juego...</div>
+  if (error) return <div className="max-w-4xl mx-auto px-4 py-20 text-center text-red-300">No pudimos cargar este juego. Intenta recargar la página.</div>
 
   if (!game) {
     return (
@@ -82,7 +87,7 @@ export default function GameDetailPage() {
           )}
 
           <p className="text-purple-200/80 mb-6 leading-relaxed">{t(`games.${gk}.description`)}</p>
-          <p className="text-3xl font-bold text-purple-400 mb-6">{formatPriceMXN(game.priceMxn)}</p>
+          <div className="mb-6 flex flex-wrap items-end gap-x-5 gap-y-2"><p className="text-3xl font-bold text-purple-400">Desde {formatPriceMXN(game.priceMxn)}</p><p className="text-sm text-purple-200/65">Partidas de {Math.round((game.durationSeconds ?? 90) / 60)} min · ajusta la duración al crear</p></div>
 
           <div className="flex flex-col sm:flex-row gap-3">
             <Link
@@ -90,6 +95,9 @@ export default function GameDetailPage() {
               className="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-6 py-3 rounded-xl text-center transition-all duration-200 hover:shadow-lg hover:shadow-purple-600/25 active:scale-95"
             >
               {t('game.customize')}
+            </Link>
+            <Link to="/crear-evento" className="border border-cyan-300/30 text-cyan-200 hover:border-cyan-200/60 hover:bg-cyan-300/10 font-semibold px-6 py-3 rounded-xl text-center transition-all duration-200">
+              Usarlo para un grupo
             </Link>
             <Link
               to={`/demo/${game.slug}`}
@@ -115,6 +123,7 @@ export default function GameDetailPage() {
           </div>
         ))}
       </div>
+      <div className="mt-8 rounded-2xl border border-fuchsia-300/15 bg-fuchsia-400/5 p-5 text-sm text-purple-100/75"><strong className="text-white">También puedes elegir duración.</strong> {DURATION_PLANS.map((plan) => `${plan.label} (${plan.seconds < 120 ? `${plan.seconds}s` : `${plan.seconds / 60} min`})`).join(' · ')}. Para grupos, el precio por persona baja automáticamente.</div>
     </div>
   )
 }

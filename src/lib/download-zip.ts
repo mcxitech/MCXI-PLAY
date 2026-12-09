@@ -36,6 +36,9 @@ export async function downloadGiftZip(
   orderNumber: string,
   gameType?: string,
 ): Promise<void> {
+  if (gameType === 'pixel-hop' || gameType === 'pixel-dash') {
+    throw new Error('Este juego pixel necesita la exportación activada; el ZIP legacy no es compatible y se bloqueó para evitar descargar otro juego.')
+  }
   const JSZip = await loadJSZip()
   const zip = new JSZip()
 

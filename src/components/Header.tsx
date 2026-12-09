@@ -1,18 +1,15 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { SITE_NAME } from '@/lib/constants'
-
-const LANGS = [
-  { code: 'es', label: 'ES' },
-  { code: 'en', label: 'EN' },
-]
 
 export default function Header() {
   const { t, i18n } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
+  const isEnglish = i18n.language.startsWith('en')
+  const nextLanguage = isEnglish ? 'es' : 'en'
+  const languageLabel = isEnglish ? 'Spanish' : 'Ingles'
 
   useEffect(() => {
     setMenuOpen(false)
@@ -34,55 +31,26 @@ export default function Header() {
     >
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center transition-transform group-hover:scale-110 group-hover:rotate-3">
-            <span className="text-white text-sm font-black">▶</span>
-          </div>
-          <span className="text-white font-bold text-lg tracking-tight">{SITE_NAME}</span>
+          <img src="/images/mcxi-mark.png" alt="MCXI Play" className="h-9 w-9 object-contain transition-transform group-hover:scale-110 group-hover:rotate-3" />
+          <span className="sr-only">MCXI Play</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-1 text-sm">
           <NavLink href="/" label={t('nav.home')} current={location.pathname === '/'} />
           <NavLink href="/#catalog" label={t('nav.catalog')} />
           <NavLink href="/#how-it-works" label={t('nav.howItWorks')} />
-          <div className="flex items-center gap-0.5 ml-3 bg-slate-800/60 rounded-lg p-0.5">
-            {LANGS.map((lang) => (
-              <button
-                key={lang.code}
-                type="button"
-                onClick={() => i18n.changeLanguage(lang.code)}
-                className={`px-2 py-1 rounded text-xs font-medium transition-all duration-200 ${
-                  i18n.language.startsWith(lang.code)
-                    ? 'bg-purple-600 text-white'
-                    : 'text-purple-400 hover:text-white'
-                }`}
-              >
-                {lang.label}
-              </button>
-            ))}
-          </div>
+          <NavLink href="/crear-evento" label="Crear para un grupo" />
+          <LanguageButton label={languageLabel} nextLanguage={nextLanguage} onChange={i18n.changeLanguage} />
         </nav>
 
         <div className="flex items-center gap-2 md:hidden">
-          <div className="flex items-center gap-0.5 bg-slate-800/60 rounded-lg p-0.5">
-            {LANGS.map((lang) => (
-              <button
-                key={lang.code}
-                type="button"
-                onClick={() => i18n.changeLanguage(lang.code)}
-                className={`px-2 py-1 rounded text-xs font-medium transition-all duration-200 ${
-                  i18n.language.startsWith(lang.code)
-                    ? 'bg-purple-600 text-white'
-                    : 'text-purple-400 hover:text-white'
-                }`}
-              >
-                {lang.label}
-              </button>
-            ))}
-          </div>
+          <LanguageButton label={languageLabel} nextLanguage={nextLanguage} onChange={i18n.changeLanguage} />
           <button
             type="button"
             className="text-purple-300 hover:text-white p-2 rounded-lg hover:bg-purple-900/30 transition-colors"
             onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
             aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -97,6 +65,7 @@ export default function Header() {
       </div>
 
       <div
+        id="mobile-navigation"
         className={`md:hidden overflow-hidden transition-all duration-300 ${
           menuOpen ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0'
         }`}
@@ -105,9 +74,23 @@ export default function Header() {
           <MobileNavLink href="/" label={t('nav.home')} onClick={() => setMenuOpen(false)} />
           <MobileNavLink href="/#catalog" label={t('nav.catalog')} onClick={() => setMenuOpen(false)} />
           <MobileNavLink href="/#how-it-works" label={t('nav.howItWorks')} onClick={() => setMenuOpen(false)} />
+          <MobileNavLink href="/crear-evento" label="Crear para un grupo" onClick={() => setMenuOpen(false)} />
         </nav>
       </div>
     </header>
+  )
+}
+
+function LanguageButton({ label, nextLanguage, onChange }: { label: string; nextLanguage: 'en' | 'es'; onChange: (language: 'en' | 'es') => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onChange(nextLanguage)}
+      className="min-h-11 rounded-lg bg-slate-800/70 px-3 py-2 text-xs font-semibold text-purple-200 transition-colors hover:bg-purple-800/60 hover:text-white focus:outline-none focus:ring-2 focus:ring-purple-300"
+      aria-label={`Cambiar idioma a ${label}`}
+    >
+      {label}
+    </button>
   )
 }
 

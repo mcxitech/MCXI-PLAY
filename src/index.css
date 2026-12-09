@@ -93,3 +93,26 @@
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+.hero-brand {
+  background-image: url('/images/mcxi-play-logo.png');
+  background-repeat: no-repeat;
+  background-position: max(1rem, calc((100vw - 72rem) / 2)) 2rem;
+  background-size: min(26rem, 42vw);
+}
+
+@media (max-width: 767px) {
+  .hero-brand {
+    background-position: center 1.5rem;
+    background-size: min(22rem, 84vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

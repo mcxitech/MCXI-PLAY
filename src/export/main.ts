@@ -1,5 +1,5 @@
 // Standalone entry for exported gifts (ZIP). No React, no API, no network:
-// the gift config comes from config.js, which sets window.MCXI_GIFT_CONFIG.
+// the gift config is injected by the authorized export response into window.MCXI_GIFT_CONFIG.
 import { createGame } from '@/game/createGame'
 import type { GameConfig } from '@/game/config'
 
@@ -10,4 +10,5 @@ declare global {
 }
 
 const parent = document.getElementById('game')
-if (parent) createGame(parent, window.MCXI_GIFT_CONFIG)
+const config = window.MCXI_GIFT_CONFIG
+if (parent) createGame(parent, config, config?.gameType)

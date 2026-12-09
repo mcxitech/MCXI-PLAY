@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { downloadGiftZip } from '@/lib/download-zip'
+import CopyButton from '@/components/CopyButton'
 import type { GameConfig } from '@/game/config'
 
 interface GiftInfo {
@@ -93,9 +94,12 @@ export default function BuyerManagePage() {
         {gift.active && (
           <div className="bg-slate-900/60 rounded-lg p-4 space-y-2">
             <p className="text-xs text-purple-400">{t('manage.shareLink')}</p>
-            <p className="text-purple-300 font-mono text-sm break-all">
-              {window.location.origin}/gift/{gift.publicSlug}
-            </p>
+            <div className="flex items-start gap-3">
+              <p className="text-purple-300 font-mono text-sm break-all flex-1">
+                {window.location.origin}/gift/{gift.publicSlug}
+              </p>
+              <CopyButton text={`${window.location.origin}/gift/${gift.publicSlug}`} label={t('manage.copyLink')} />
+            </div>
           </div>
         )}
 
@@ -115,7 +119,9 @@ export default function BuyerManagePage() {
                 setDownloading(true)
                 try {
                   await downloadGiftZip(gift.config as unknown as GameConfig, gift.gameName, gift.orderNumber, gift.gameType)
-                } catch { /* ignore */ }
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : t('manage.downloadError'))
+                }
                 finally { setDownloading(false) }
               }}
               disabled={downloading}
@@ -124,7 +130,7 @@ export default function BuyerManagePage() {
               {downloading ? t('manage.downloading') : t('manage.downloadZip')}
             </button>
             <p className="text-purple-500 text-xs">
-              {t('manage.downloadNote')}
+              {t('manage.downloadNotePending')}
             </p>
             <button
               onClick={handleDeactivate}

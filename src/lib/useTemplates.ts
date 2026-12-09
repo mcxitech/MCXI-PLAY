@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { GAME_TEMPLATES, type GameTemplate } from '@/lib/constants'
+import { GAME_TEMPLATES, enrichGameTemplate, type GameTemplate } from '@/lib/constants'
 
 // Catalog data editable from the admin (name, description, price, active) comes from D1.
 // Static entries in constants.ts keep only presentation data (image, tags, short text).
@@ -10,6 +10,7 @@ interface ApiTemplate {
   name: string
   description: string
   priceMxn: number // centavos
+  occasion?: string
 }
 
 let cache: Promise<ApiTemplate[]> | null = null
@@ -29,7 +30,9 @@ function merge(api: ApiTemplate[]): GameTemplate[] {
     const t = api.find((a) => a.slug === g.slug)
     // Not returned by the API = deactivated in the admin
     if (!t) return []
-    return [{ ...g, name: t.name, description: t.description, priceMxn: t.priceMxn / 100 }]
+    // `priceMxn` is named for the public API contract, but it is stored and
+    // transported in centavos throughout the order flow.
+    return [enrichGameTemplate({ ...g, name: t.name, description: t.description, priceMxn: t.priceMxn })]
   })
 }
 

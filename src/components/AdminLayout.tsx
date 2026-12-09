@@ -5,6 +5,7 @@ const NAV = [
   { to: '/admin', label: 'Dashboard' },
   { to: '/admin/pedidos', label: 'Pedidos' },
   { to: '/admin/plantillas', label: 'Plantillas' },
+  { to: '/admin/promociones', label: 'Crear cortesía' },
   { to: '/admin/auditoria', label: 'Auditoría' },
 ]
 

@@ -60,6 +60,14 @@ function pickConfig(c: GameConfig): GameConfig {
     theme: c.theme,
     primaryColor: String(c.primaryColor),
     secondaryColor: String(c.secondaryColor),
+    difficulty: c.difficulty,
+    durationKey: c.durationKey,
+    eventTitle: c.eventTitle,
+    eventDate: c.eventDate,
+    eventTime: c.eventTime,
+    eventLocation: c.eventLocation,
+    eventMapUrl: c.eventMapUrl,
+    gameType: c.gameType,
   }
 }
 

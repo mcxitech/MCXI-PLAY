@@ -1,4 +1,5 @@
 import type { GameConfig } from '@/game/config'
+import type { DurationKey, OccasionKey } from '@/lib/constants'
 
 async function request<T>(path: string, opts?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, {
@@ -19,6 +20,19 @@ export const api = {
     templateSlug: string
     personalization: GameConfig
   }) => request<OrderCreated>('/orders', { method: 'POST', body: JSON.stringify(data) }),
+  createEventOrder: (data: {
+    buyerName: string
+    buyerEmail: string
+    occasion: OccasionKey
+    duration: DurationKey
+    sharedMessage: string
+    eventTitle: string
+    eventDate: string
+    eventTime: string
+    eventLocation: string
+    eventMapUrl?: string
+    guests: Array<{ name: string; gameSlug: string; icon: string }>
+  }) => request<OrderCreated>('/event-orders', { method: 'POST', body: JSON.stringify(data) }),
   order: (orderNumber: string) => request<OrderStatus>(`/orders/${encodeURIComponent(orderNumber)}`),
   gift: (publicSlug: string) => request<GiftPlay>(`/gifts/${encodeURIComponent(publicSlug)}`),
   manage: (buyerToken: string) => request<GiftManage>(`/gifts/manage/${encodeURIComponent(buyerToken)}`),
@@ -40,6 +54,7 @@ export interface OrderStatus extends OrderCreated {
 export interface GiftPlay {
   config: GameConfig
   playCount: number
+  gameType?: string
 }
 
 export interface GiftManage {
@@ -48,6 +63,7 @@ export interface GiftManage {
   playCount: number
   active: boolean
   gameName: string
+  gameType?: string
   orderNumber: string
   createdAt: string
 }

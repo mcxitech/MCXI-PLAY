@@ -9,7 +9,11 @@ i18n
   .use(initReactI18next)
   .init({
     resources: { es, en },
-    fallbackLng: 'es',
+    fallbackLng: 'en',
+    detection: {
+      order: ['localStorage', 'cookie'],
+      caches: ['localStorage', 'cookie'],
+    },
     interpolation: { escapeValue: false },
   })
 

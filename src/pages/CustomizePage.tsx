@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import PhaserGame from '@/components/PhaserGame'
-import { GAME_TEMPLATES, formatPriceMXN } from '@/lib/constants'
+import { formatPriceMXN } from '@/lib/constants'
+import { useTemplates } from '@/lib/useTemplates'
 import { GAME_KEY_MAP } from '@/lib/game-keys'
 import { sanitizeText, LIMITS } from '@/lib/sanitize'
 import type { GameConfig, Difficulty } from '@/game/config'
@@ -20,7 +21,8 @@ const COLOR_PRESETS = [
 export default function CustomizePage() {
   const { t } = useTranslation()
   const { slug } = useParams<{ slug: string }>()
-  const game = GAME_TEMPLATES.find((g) => g.slug === slug)
+  const { templates, loading, error } = useTemplates()
+  const game = templates.find((g) => g.slug === slug)
 
   const [recipientName, setRecipientName] = useState('')
   const [senderName, setSenderName] = useState('')
@@ -69,6 +71,9 @@ export default function CustomizePage() {
     recipientName.trim().length > 0 &&
     senderName.trim().length > 0 &&
     dedication.trim().length > 0
+
+  if (loading) return <div className="max-w-4xl mx-auto px-4 py-20 text-center text-purple-300">Cargando juego...</div>
+  if (error) return <div className="max-w-4xl mx-auto px-4 py-20 text-center text-red-300">No pudimos cargar este juego. Intenta recargar la página.</div>
 
   if (!game) {
     return (
@@ -150,10 +155,11 @@ export default function CustomizePage() {
               required
             />
             <div>
-              <label className="block text-sm font-medium text-purple-200 mb-1.5">
+              <label htmlFor="dedication" className="block text-sm font-medium text-purple-200 mb-1.5">
                 {t('customize.dedication')} <span className="text-purple-500/60">({dedication.length}/{LIMITS.dedication})</span>
               </label>
               <textarea
+                id="dedication"
                 value={dedication}
                 onChange={(e) => setDedication(sanitizeText(e.target.value, LIMITS.dedication))}
                 maxLength={LIMITS.dedication}
@@ -165,12 +171,13 @@ export default function CustomizePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-purple-200 mb-2">{t('customize.theme')}</label>
-              <div className="flex flex-wrap gap-2">
+              <label id="theme-label" className="block text-sm font-medium text-purple-200 mb-2">{t('customize.theme')}</label>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="theme-label">
                 {THEMES.map((th) => (
                   <button
                     key={th.value}
                     type="button"
+                    aria-pressed={theme === th.value}
                     onClick={() => setTheme(th.value)}
                     className={`px-4 py-1.5 rounded-full text-sm transition-all duration-200 ${
                       theme === th.value
@@ -185,12 +192,13 @@ export default function CustomizePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-purple-200 mb-2">{t('customize.labelDifficulty')}</label>
-              <div className="space-y-2">
+              <label id="difficulty-label" className="block text-sm font-medium text-purple-200 mb-2">{t('customize.labelDifficulty')}</label>
+              <div className="space-y-2" role="radiogroup" aria-labelledby="difficulty-label">
                 {DIFFICULTIES.map((d) => (
                   <button
                     key={d.value}
                     type="button"
+                    aria-pressed={difficulty === d.value}
                     onClick={() => setDifficulty(d.value)}
                     className={`w-full text-left px-4 py-2.5 rounded-xl text-sm transition-all duration-200 ${
                       difficulty === d.value
@@ -206,12 +214,13 @@ export default function CustomizePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-purple-200 mb-2">{t('customize.colors')}</label>
+              <label id="colors-label" className="block text-sm font-medium text-purple-200 mb-2">{t('customize.colors')}</label>
               <div className="flex flex-wrap gap-2 mb-3">
                 {COLOR_PRESETS.map((p) => (
                   <button
                     key={p.key}
                     type="button"
+                    aria-pressed={primaryColor === p.primary && secondaryColor === p.secondary}
                     onClick={() => {
                       setPrimaryColor(p.primary)
                       setSecondaryColor(p.secondary)
@@ -295,7 +304,9 @@ export default function CustomizePage() {
             <PhaserGame key={previewKey} config={gameConfig} gameType={game.gameType} className="w-full h-full max-w-[400px] mx-auto lg:mx-0" />
           </div>
           <div className="flex-1 min-w-0 lg:py-4 space-y-4">
-            <p className="text-purple-300/80 text-sm" dangerouslySetInnerHTML={{ __html: t('customize.previewDesc', { name: gameConfig.recipientName }) }} />
+            <p className="text-purple-300/80 text-sm">
+              <Trans i18nKey="customize.previewDesc" values={{ name: gameConfig.recipientName }} components={{ strong: <strong className="text-white" /> }} />
+            </p>
             <div className="glass-card rounded-xl p-4">
               <h3 className="text-white font-semibold mb-2 text-sm">{t('customize.yourCustomization')}</h3>
               <dl className="space-y-1.5 text-sm">
@@ -373,10 +384,11 @@ export default function CustomizePage() {
                 required
               />
               <div>
-                <label className="block text-sm font-medium text-purple-200 mb-1.5">
+                <label htmlFor="buyer-email" className="block text-sm font-medium text-purple-200 mb-1.5">
                   {t('customize.buyerEmail')}
                 </label>
                 <input
+                  id="buyer-email"
                   type="email"
                   value={buyerEmail}
                   onChange={e => setBuyerEmail(e.target.value)}
@@ -388,10 +400,19 @@ export default function CustomizePage() {
             </div>
 
             {submitError && (
-              <div className="bg-red-900/20 border border-red-700/30 rounded-lg px-3 py-2 text-sm text-red-300">
+              <div role="alert" className="bg-red-900/20 border border-red-700/30 rounded-lg px-3 py-2 text-sm text-red-300">
                 {submitError}
               </div>
             )}
+
+            <div className="rounded-xl border border-fuchsia-400/20 bg-fuchsia-400/5 p-4 text-sm text-purple-100">
+              <h3 className="font-semibold text-white">{t('customize.deliverySummary')}</h3>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-purple-200/80">
+                <li>{t('customize.deliveryStep1')}</li>
+                <li>{t('customize.deliveryStep2')}</li>
+                <li>{t('customize.deliveryStep3')}</li>
+              </ol>
+            </div>
 
             <div className="flex flex-col gap-3 pt-2">
               <button
@@ -427,10 +448,10 @@ export default function CustomizePage() {
                         },
                       }),
                     })
-                    const data = await res.json() as { orderNumber?: string; errors?: Record<string, string>; error?: string }
+                    const data = await res.json() as { orderNumber?: string; errors?: Array<{ field: string; message: string }>; error?: string }
                     if (!res.ok) {
                       if (data.errors) {
-                        setSubmitError(Object.values(data.errors).join('. '))
+                        setSubmitError(data.errors.map((entry) => entry.message).join('. '))
                       } else {
                         setSubmitError(data.error ?? t('customize.submitError'))
                       }
@@ -450,12 +471,10 @@ export default function CustomizePage() {
                     {t('customize.submitting')}
                   </span>
                 ) : (
-                  t('customize.submitOrder', { price: formatPriceMXN(game.priceMxn) })
+                  t('customize.submitOrderLaunch', { price: formatPriceMXN(game.priceMxn) })
                 )}
               </button>
-              <p className="text-xs text-purple-500/70 text-center">
-                {t('customize.submitNote')}
-              </p>
+              <p className="text-xs text-center text-purple-500/70">{t('customize.submitNote')}</p>
             </div>
           </div>
         </div>
@@ -481,10 +500,11 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-purple-200 mb-1.5">
+      <label htmlFor={`${label}-field`} className="block text-sm font-medium text-purple-200 mb-1.5">
         {label} <span className="text-purple-500/60">({value.length}/{maxLength})</span>
       </label>
       <input
+        id={`${label}-field`}
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}

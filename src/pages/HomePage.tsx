@@ -1,118 +1,30 @@
-import { useTranslation } from 'react-i18next'
+import { useMemo, useState } from 'react'
 import GameCard from '@/components/GameCard'
-import { GAME_TEMPLATES, SITE_NAME } from '@/lib/constants'
+import BrandPositioning from '@/components/BrandPositioning'
+import { DURATION_PLANS, OCCASIONS, SITE_NAME, type OccasionKey } from '@/lib/constants'
+import { useTemplates } from '@/lib/useTemplates'
 
 export default function HomePage() {
-  const { t } = useTranslation()
-  const available = GAME_TEMPLATES.filter((g) => g.available)
-  const steps = [
-    { icon: '🎮', title: t('howItWorks.step1Title'), description: t('howItWorks.step1Desc') },
-    { icon: '✏️', title: t('howItWorks.step2Title'), description: t('howItWorks.step2Desc') },
-    { icon: '🎁', title: t('howItWorks.step3Title'), description: t('howItWorks.step3Desc') },
-  ]
+  const { templates, loading, error } = useTemplates()
+  const [occasion, setOccasion] = useState<OccasionKey | 'all'>('all')
+  const available = templates.filter((game) => game.available)
+  const filtered = useMemo(() => occasion === 'all' ? available : available.filter((game) => game.occasions?.includes(occasion)), [available, occasion])
 
-  return (
-    <>
-      {/* Hero */}
-      <section className="relative overflow-hidden py-24 md:py-36 px-4">
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-purple-900/30 via-transparent to-transparent" />
-          <div className="absolute top-20 left-1/4 w-72 h-72 bg-purple-600/8 rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-pink-600/6 rounded-full blur-3xl" />
-        </div>
-
-        <div className="max-w-4xl mx-auto text-center relative">
-          <div className="animate-slide-up">
-            <p className="text-purple-400 text-sm font-medium tracking-widest uppercase mb-4">
-              {SITE_NAME}
-            </p>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight tracking-tight">
-              {t('hero.tagline')}{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 animate-gradient-shift">
-                {t('hero.highlight')}
-              </span>
-            </h1>
-          </div>
-
-          <p className="text-lg md:text-xl text-purple-200/80 mb-10 max-w-2xl mx-auto leading-relaxed animate-slide-up delay-200">
-            {t('hero.subtitle')}
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center animate-slide-up delay-300">
-            <a
-              href="#catalog"
-              className="inline-flex items-center justify-center bg-purple-600 hover:bg-purple-500 text-white font-semibold px-8 py-3.5 rounded-xl text-lg transition-all duration-200 hover:shadow-lg hover:shadow-purple-600/25 active:scale-95"
-            >
-              {t('hero.viewCatalog')}
-            </a>
-            <a
-              href="#how-it-works"
-              className="inline-flex items-center justify-center border border-purple-600/40 text-purple-300 hover:text-white hover:border-purple-500/60 hover:bg-purple-900/20 font-semibold px-8 py-3.5 rounded-xl text-lg transition-all duration-200"
-            >
-              {t('hero.howItWorks')}
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how-it-works" className="py-20 md:py-28 px-4 relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-800/30 via-slate-800/50 to-slate-800/30" />
-        <div className="max-w-5xl mx-auto relative">
-          <div className="text-center mb-14">
-            <p className="text-purple-400 text-sm font-medium tracking-widest uppercase mb-3">
-              {t('howItWorks.subtitle')}
-            </p>
-            <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
-              {t('howItWorks.title')}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {steps.map((step, i) => (
-              <div
-                key={i}
-                className="text-center glass-card rounded-2xl p-8 animate-slide-up"
-                style={{ animationDelay: `${i * 120}ms` }}
-              >
-                <div className="text-4xl mb-4">{step.icon}</div>
-                <div className="w-8 h-8 rounded-full bg-purple-600/20 border border-purple-500/20 text-purple-300 text-sm font-bold flex items-center justify-center mx-auto mb-4">
-                  {i + 1}
-                </div>
-                <h3 className="text-lg font-semibold text-white mb-2">{step.title}</h3>
-                <p className="text-purple-300/80 text-sm leading-relaxed">{step.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Catalog */}
-      <section id="catalog" className="py-20 md:py-28 px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-purple-400 text-sm font-medium tracking-widest uppercase mb-3">
-              {t('catalog.subtitle')}
-            </p>
-            <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight mb-4">
-              {t('catalog.title')}
-            </h2>
-            <p className="text-purple-300/80 max-w-xl mx-auto leading-relaxed">
-              {t('catalog.description')}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-            {available.map((game, i) => (
-              <GameCard key={game.slug} game={game} index={i} />
-            ))}
-          </div>
-
-          {available.length === 0 && (
-            <p className="text-center text-purple-400">{t('catalog.empty')}</p>
-          )}
-        </div>
-      </section>
-    </>
-  )
+  return <>
+    <section className="hero-brand relative overflow-hidden px-4 pt-[17rem] pb-24 md:pt-[18rem] md:pb-32">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_10%,rgba(168,85,247,.22),transparent_34%),radial-gradient(circle_at_86%_30%,rgba(236,72,153,.16),transparent_30%)]" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
+        <div className="max-w-2xl animate-slide-up"><p className="mb-5 text-sm font-semibold uppercase tracking-[.22em] text-fuchsia-300">{SITE_NAME} · experiencias digitales</p><h1 className="max-w-3xl text-5xl font-black leading-[.98] tracking-[-.04em] text-white md:text-7xl">Una invitación que primero se juega.</h1><p className="mt-7 max-w-xl text-lg leading-relaxed text-purple-100/80 md:text-xl">Convierte un evento, una sorpresa o una reunión en un minijuego personalizado. La persona juega, se divierte y al final descubre tu mensaje.</p><div className="mt-9 flex flex-col gap-3 sm:flex-row"><a href="#catalog" className="inline-flex items-center justify-center rounded-xl bg-fuchsia-500 px-7 py-3.5 font-bold text-white shadow-lg shadow-fuchsia-950/30 transition hover:bg-fuchsia-400 focus:outline-none focus:ring-2 focus:ring-fuchsia-300">Explorar experiencias</a><a href="/crear-evento" className="inline-flex items-center justify-center rounded-xl border border-purple-400/30 bg-purple-950/20 px-7 py-3.5 font-bold text-purple-100 transition hover:border-purple-300/60 hover:bg-purple-900/30 focus:outline-none focus:ring-2 focus:ring-purple-300">Crear para un grupo</a></div><div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-purple-200/70"><span>✓ Sin app</span><span>✓ Enlace privado</span><span>✓ Desde 1 persona o todo tu evento</span></div></div>
+        <div className="relative mx-auto w-full max-w-[470px] animate-slide-up delay-200"><div className="absolute -inset-5 rounded-[2rem] bg-fuchsia-500/10 blur-3xl" /><div className="relative overflow-hidden rounded-[1.75rem] border border-purple-300/20 bg-slate-950/80 p-4 shadow-2xl shadow-purple-950/60"><div className="mb-4 flex items-center justify-between text-xs text-purple-300/70"><span>PREVIEW · TU EVENTO</span><span className="rounded-full bg-emerald-400/10 px-2 py-1 text-emerald-300">LISTO PARA JUGAR</span></div><div className="grid grid-cols-2 gap-3">{['baby-shower', 'birthday', 'wedding', 'corporate'].map((key, index) => { const item = OCCASIONS.find((value) => value.key === key)!; return <div key={key} className={`relative min-h-28 overflow-hidden rounded-xl border border-white/10 p-4 ${index % 2 ? 'bg-gradient-to-br from-pink-500/20 to-purple-700/20' : 'bg-gradient-to-br from-cyan-400/15 to-purple-700/20'}`}><span className="absolute right-3 top-3 h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} /><p className="mt-7 text-sm font-bold text-white">{item.label}</p><p className="mt-1 text-[11px] leading-snug text-purple-100/60">Un reto breve antes de la sorpresa</p></div> })}</div><div className="mt-3 rounded-xl border border-fuchsia-300/20 bg-fuchsia-400/10 p-4"><p className="text-xs uppercase tracking-widest text-fuchsia-200/70">Mensaje final</p><p className="mt-1 text-lg font-bold text-white">“Nos vemos en la celebración 🎉”</p></div></div></div>
+      </div>
+    </section>
+    <BrandPositioning />
+    <section className="border-y border-purple-900/30 bg-slate-950/35 px-4 py-14"><div className="mx-auto max-w-6xl"><div className="grid gap-8 md:grid-cols-3"><Value title="Juega antes de descubrir" copy="Un minijuego convierte el mensaje final en un pequeño momento de emoción, no en otra tarjeta que se desliza." /><Value title="Una idea, muchas personas" copy="Reutiliza tu mensaje para un grupo y cambia sólo el nombre o detalle de cada invitado." /><Value title="Elige cuánto dura" copy={`Desde ${DURATION_PLANS[0]!.seconds} segundos hasta una experiencia de ${DURATION_PLANS[2]!.seconds / 60} minutos, con precio claro.`} /></div></div></section>
+    <section id="catalog" className="px-4 py-20 md:py-28"><div className="mx-auto max-w-6xl"><div className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"><div><p className="mb-3 text-sm font-semibold uppercase tracking-[.2em] text-fuchsia-300">Elige la ocasión</p><h2 className="text-3xl font-black tracking-tight text-white md:text-5xl">Minijuegos con un final que importa.</h2></div><p className="max-w-sm text-sm leading-relaxed text-purple-200/70">Cada experiencia se puede adaptar con nombres, colores, iconos y el mensaje que quieres revelar.</p></div><div className="mb-10 flex gap-2 overflow-x-auto pb-2" aria-label="Filtrar por ocasión"><FilterButton active={occasion === 'all'} onClick={() => setOccasion('all')}>Todas</FilterButton>{OCCASIONS.map((item) => <FilterButton key={item.key} active={occasion === item.key} onClick={() => setOccasion(item.key)}>{item.label}</FilterButton>)}</div>{loading && <p className="text-purple-300">Cargando experiencias...</p>}{error && <p className="text-red-300">No pudimos cargar las experiencias. Intenta recargar la página.</p>}{!loading && !error && filtered.length > 0 && <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((game, index) => <GameCard key={game.slug} game={game} index={index} />)}</div>}{!loading && !error && filtered.length === 0 && <div className="rounded-2xl border border-purple-900/40 bg-purple-950/20 p-10 text-center text-purple-200">Pronto habrá una experiencia para esta ocasión. Prueba otra categoría.</div>}</div></section>
+    <section id="how-it-works" className="px-4 pb-24"><div className="mx-auto max-w-6xl rounded-[1.75rem] border border-purple-500/20 bg-gradient-to-br from-purple-950/60 to-slate-950 p-7 md:p-12"><div className="grid gap-10 lg:grid-cols-[.75fr_1.25fr] lg:items-center"><div><p className="mb-3 text-sm font-semibold uppercase tracking-[.2em] text-cyan-300">De la idea al enlace</p><h2 className="text-3xl font-black text-white md:text-4xl">Haz que la gente diga: “¿qué es esto?”</h2><p className="mt-4 text-purple-100/70">Y que después diga: “qué buena idea”.</p></div><div className="grid gap-4 sm:grid-cols-3"><Step number="01" title="Elige" copy="Una ocasión y un minijuego que encaje con tu gente." /><Step number="02" title="Personaliza" copy="Mensaje común, nombres distintos y tu toque visual." /><Step number="03" title="Comparte" copy="Un enlace privado por persona o para todo el evento." /></div></div></div></section>
+  </>
 }
+
+function FilterButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) { return <button type="button" onClick={onClick} className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-fuchsia-300 ${active ? 'border-fuchsia-300/60 bg-fuchsia-400 text-slate-950' : 'border-purple-800/50 bg-slate-900/50 text-purple-200 hover:border-purple-400/50 hover:text-white'}`}>{children}</button> }
+function Value({ title, copy }: { title: string; copy: string }) { return <div><h3 className="text-lg font-bold text-white">{title}</h3><p className="mt-2 text-sm leading-relaxed text-purple-200/65">{copy}</p></div> }
+function Step({ number, title, copy }: { number: string; title: string; copy: string }) { return <div className="border-t border-purple-400/20 pt-4"><span className="text-xs font-bold tracking-widest text-fuchsia-300">{number}</span><h3 className="mt-2 font-bold text-white">{title}</h3><p className="mt-1 text-sm leading-relaxed text-purple-100/65">{copy}</p></div> }

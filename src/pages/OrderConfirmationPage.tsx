@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useTranslation, Trans } from 'react-i18next'
 import { formatPriceMXN } from '@/lib/constants'
+import { PAYMENT_INFO, paymentConfigured, stripeEnabled } from '@/lib/payment'
+import CopyButton from '@/components/CopyButton'
+import { SUPPORT_EMAIL, supportMailto } from '@/lib/support'
 
 interface OrderInfo {
   orderNumber: string
@@ -18,6 +21,8 @@ export default function OrderConfirmationPage() {
   const [order, setOrder] = useState<OrderInfo | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [checkoutLoading, setCheckoutLoading] = useState(false)
+  const [checkoutError, setCheckoutError] = useState('')
 
   const STATUS_MAP: Record<string, { label: string; color: string }> = {
     pending: { label: t('order.statusPending'), color: 'text-yellow-400' },
@@ -61,6 +66,24 @@ export default function OrderConfirmationPage() {
   }
 
   const status = STATUS_MAP[order.status] ?? { label: order.status, color: 'text-white' }
+  const startCheckout = async () => {
+    if (!orderNumber) return
+    setCheckoutLoading(true)
+    setCheckoutError('')
+    try {
+      const response = await fetch(`/api/orders/${encodeURIComponent(orderNumber)}/checkout-session`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      })
+      const data = await response.json() as { checkoutUrl?: string; error?: string }
+      if (!response.ok || !data.checkoutUrl) throw new Error(data.error || 'No se pudo iniciar el pago')
+      window.location.assign(data.checkoutUrl)
+    } catch (err) {
+      setCheckoutError(err instanceof Error ? err.message : 'No se pudo iniciar el pago')
+      setCheckoutLoading(false)
+    }
+  }
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-10 md:py-16 animate-slide-up">
@@ -76,7 +99,10 @@ export default function OrderConfirmationPage() {
             <div className="bg-slate-900/50 rounded-xl p-4 space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-purple-400/80">{t('order.orderNumber')}</span>
-                <span className="text-white font-mono font-bold">{order.orderNumber}</span>
+                <span className="flex items-center gap-2 text-white font-mono font-bold">
+                  {order.orderNumber}
+                  <CopyButton text={order.orderNumber} label={t('order.copy')} className="bg-purple-600/80 hover:bg-purple-600 text-white text-xs px-2 py-1 rounded transition-colors" />
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-purple-400/80">{t('order.game')}</span>
@@ -90,20 +116,38 @@ export default function OrderConfirmationPage() {
 
             <div className="bg-purple-900/15 border border-purple-800/30 rounded-xl p-5 space-y-3">
               <h2 className="text-white font-semibold">{t('order.paymentTitle')}</h2>
+              {stripeEnabled && (
+                <button type="button" onClick={startCheckout} disabled={checkoutLoading} className="w-full rounded-lg bg-fuchsia-500 px-4 py-3 font-bold text-white transition hover:bg-fuchsia-400 disabled:cursor-wait disabled:opacity-60">
+                  {checkoutLoading ? 'Conectando con Stripe...' : 'Pagar de forma segura con Stripe'}
+                </button>
+              )}
+              {checkoutError && <p role="alert" className="rounded-lg bg-red-950/40 p-3 text-sm text-red-200">{checkoutError}</p>}
               <p className="text-purple-200/80 text-sm">
-                <Trans i18nKey="order.paymentDesc" values={{ amount: formatPriceMXN(order.priceMxn) }}>
+                <Trans i18nKey={paymentConfigured ? 'order.paymentDescReady' : 'order.paymentDesc'} values={{ amount: formatPriceMXN(order.priceMxn) }}>
                   Make a transfer for <strong className="text-white">placeholder</strong> to:
                 </Trans>
               </p>
-              <div className="bg-slate-900/60 rounded-lg p-3 text-sm space-y-1.5">
-                <p className="text-purple-300/80">{t('order.bank')}: <span className="text-white">{t('order.tbc')}</span></p>
-                <p className="text-purple-300/80">{t('order.clabe')}: <span className="text-white">{t('order.tbc')}</span></p>
-                <p className="text-purple-300/80">{t('order.beneficiary')}: <span className="text-white">MCXI Technologies</span></p>
-                <p className="text-purple-300/80">{t('order.reference')}: <span className="text-white font-mono">{order.orderNumber}</span></p>
-              </div>
+              {paymentConfigured ? (
+                <div className="bg-slate-900/60 rounded-lg p-3 text-sm space-y-1.5">
+                  <p className="text-purple-300/80">{t('order.bank')}: <span className="text-white">{PAYMENT_INFO.bank}</span></p>
+                  <p className="text-purple-300/80">{t('order.clabe')}: <span className="text-white">{PAYMENT_INFO.clabe}</span></p>
+                  <p className="text-purple-300/80">{t('order.beneficiary')}: <span className="text-white">{PAYMENT_INFO.beneficiary}</span></p>
+                  <p className="text-purple-300/80">{t('order.reference')}: <span className="text-white font-mono">{order.orderNumber}</span></p>
+                  <p className="text-purple-300/80">{t('order.receiptContact')}: <a className="text-white underline underline-offset-2" href={PAYMENT_INFO.contact}>{PAYMENT_INFO.contact}</a></p>
+                </div>
+              ) : (
+                <div className="rounded-lg border border-yellow-700/30 bg-yellow-900/20 p-3 text-sm text-yellow-100/85">
+                  {t('order.paymentUnavailable')}
+                </div>
+              )}
               <p className="text-purple-400/60 text-xs leading-relaxed">
                 {t('order.paymentNote')}
               </p>
+              <div className="border-t border-purple-900/30 pt-3 text-sm text-purple-200/80">
+                <p className="font-semibold text-white">{t('order.supportLaunch')}</p>
+                <p className="mt-1">{t('order.supportDescLaunch')}</p>
+                <a className="mt-2 inline-block text-fuchsia-300 underline underline-offset-2" href={supportMailto}>{SUPPORT_EMAIL}</a>
+              </div>
             </div>
           </>
         )}
@@ -134,8 +178,9 @@ export default function OrderConfirmationPage() {
             )}
 
             <p className="text-purple-500/60 text-xs text-center leading-relaxed">
-              {t('order.activatedNote')}
+              {t('order.activatedNotePrivate')}
             </p>
+            <p className="text-purple-300/70 text-xs text-center">{t('order.linkDurationLaunch')}</p>
           </div>
         )}
 

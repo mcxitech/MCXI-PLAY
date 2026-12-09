@@ -4,6 +4,8 @@
 // Optional: BASE_URL (default http://localhost:8787)
 import { test, before } from 'node:test'
 import assert from 'node:assert/strict'
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:8787'
 const PASSWORD = process.env.ADMIN_PASSWORD
@@ -119,7 +121,7 @@ test('admin mutations require same Origin (CSRF)', async () => {
 
 test('login is rate limited per IP (SEC-006)', async () => {
   const ip = randomIp()
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 5; i++) {
     assert.equal((await call('/api/admin/login', { method: 'POST', body: { password: 'x' }, ip })).status, 401)
   }
   assert.equal((await call('/api/admin/login', { method: 'POST', body: { password: 'x' }, ip })).status, 429)
@@ -163,11 +165,48 @@ test('order creation is rate limited per IP (SEC-006)', async () => {
   assert.equal((await call('/api/orders', { method: 'POST', body, ip })).status, 429)
 })
 
+test('Stripe payment stays disabled until backend secrets are configured', async () => {
+  const number = await createOrder()
+  assert.equal((await call(`/api/orders/${number}/checkout-session`, { method: 'POST', body: {} })).status, 503)
+  assert.equal((await call('/api/stripe/webhook', { method: 'POST', body: {} })).status, 503)
+})
+
 test('buyers with the same email stay separate per order (SEC-007)', async () => {
   const a = await createOrder({ buyerName: 'Primera Persona', buyerEmail: 'compartido@ejemplo.com' })
   await createOrder({ buyerName: 'Otra Persona', buyerEmail: 'compartido@ejemplo.com' })
   const detail = await call(`/api/admin/orders/${await orderId(a)}`, { cookie: admin })
   assert.equal(detail.data.buyer.name, 'Primera Persona')
+})
+
+test('event orders activate one isolated gift per guest', async () => {
+  const created = await call('/api/event-orders', {
+    method: 'POST',
+    body: {
+      buyerName: 'Organizador Prueba', buyerEmail: `evento-${Date.now()}@ejemplo.com`,
+      occasion: 'birthday', duration: 'standard', eventTitle: 'Celebración',
+      sharedMessage: 'Nos vemos pronto', eventMapUrl: 'https://maps.example.test/evento',
+      guests: [
+        { name: 'Invitada Uno', gameSlug: 'atrapa-mi-corazon', icon: '★' },
+        { name: 'Invitado Dos', gameSlug: 'atrapa-mi-corazon', icon: '◆' },
+        { name: 'Invitada Tres', gameSlug: 'atrapa-mi-corazon', icon: '●' },
+      ],
+    },
+  })
+  assert.equal(created.status, 201, JSON.stringify(created.data))
+  const id = await orderId(created.data.orderNumber)
+  assert.equal((await call(`/api/admin/orders/${id}/pay`, { method: 'PATCH', body: {}, cookie: admin })).status, 200)
+  const activated = await call(`/api/admin/orders/${id}/activate`, { method: 'PATCH', cookie: admin })
+  assert.equal(activated.status, 200, JSON.stringify(activated.data))
+  assert.equal(activated.data.gifts.length, 3)
+  const details = await call(`/api/admin/orders/${id}`, { cookie: admin })
+  assert.equal(details.data.gifts.length, 3)
+  const names = []
+  for (const gift of activated.data.gifts) {
+    const publicGift = await call(`/api/gifts/${gift.publicSlug}`)
+    assert.equal(publicGift.status, 200)
+    names.push(publicGift.data.config.recipientName)
+  }
+  assert.deepEqual(names.sort(), ['Invitada Tres', 'Invitada Uno', 'Invitado Dos'].sort())
 })
 
 // ---- State machine and concurrency (SEC-004/005) ----
@@ -214,10 +253,10 @@ test('concurrent pay and cancel leave one consistent state (SEC-005)', async () 
   else assert.fail(`no request succeeded: ${pay.status}/${cancel.status}`)
 })
 
-test('activated orders cannot be cancelled; pending can (SEC-004)', async () => {
+test('cancelling an activated order deactivates its gift; pending can also cancel (SEC-004)', async () => {
   const o = await activatedOrder()
-  assert.equal((await call(`/api/admin/orders/${o.id}/cancel`, { method: 'PATCH', cookie: admin })).status, 400)
-  assert.equal((await call(`/api/gifts/${o.slug}`)).status, 200)
+  assert.equal((await call(`/api/admin/orders/${o.id}/cancel`, { method: 'PATCH', cookie: admin })).status, 200)
+  assert.equal((await call(`/api/gifts/${o.slug}`)).status, 404)
   const pending = await orderId(await createOrder())
   assert.equal((await call(`/api/admin/orders/${pending}/cancel`, { method: 'PATCH', cookie: admin })).status, 200)
 })
@@ -228,7 +267,7 @@ test('recipient and buyer links are separate and isolated between orders', async
   const a = await activatedOrder({ personalization: personalization({ recipientName: 'Pedro' }) })
   const b = await activatedOrder({ personalization: personalization({ recipientName: 'Sofia' }) })
   const ga = await call(`/api/gifts/${a.slug}`)
-  assert.deepEqual(Object.keys(ga.data).sort(), ['config', 'playCount'])
+  assert.deepEqual(Object.keys(ga.data).sort(), ['config', 'gameType', 'playCount'])
   assert.equal(ga.data.config.recipientName, 'Pedro')
   assert.equal((await call(`/api/gifts/${b.slug}`)).data.config.recipientName, 'Sofia')
   assert.equal((await call(`/api/gifts/manage/${a.token}`)).data.orderNumber, a.num)
@@ -278,8 +317,11 @@ test('1. demo/public bundle cannot export: paid engine is not publicly reachable
   const html = await (await fetch(`${BASE}/`)).text()
   const mainJs = html.match(/src="(\/assets\/index-[^"]+\.js)"/)[1]
   const main = await (await fetch(`${BASE}${mainJs}`)).text()
-  const chunk = main.match(/createGame-[A-Za-z0-9_-]+\.js/)[0]
-  const game = await (await fetch(`${BASE}/assets/${chunk}`)).text()
+  const chunk = readdirSync(join(process.cwd(), 'dist', 'assets')).find((name) => /^createGame-[A-Za-z0-9_-]+\.js$/.test(name))
+  assert.ok(chunk, 'public build must contain a createGame chunk')
+  const gameResponse = await fetch(`${BASE}/assets/${chunk}`)
+  assert.equal(gameResponse.status, 200)
+  const game = await gameResponse.text()
   assert.ok(game.includes('VISTA PREVIA'), 'public game must carry the preview watermark')
   assert.ok(!main.includes('MCXI_GIFT_CONFIG') && !game.includes('MCXI_GIFT_CONFIG'), 'public bundle must not read gift configs')
 })

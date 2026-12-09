@@ -22,7 +22,7 @@ export function ulid(): string {
 export function generateOrderNumber(): string {
   const now = new Date()
   const date = now.toISOString().slice(0, 10).replace(/-/g, '')
-  const rand = randomAlphanumeric(4)
+  const rand = randomAlphanumeric(8).toUpperCase()
   return `MCXI-${date}-${rand}`
 }
 

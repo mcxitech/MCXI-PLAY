@@ -6,7 +6,11 @@ import { jsonError } from './json'
 // after the caller has checked authorization and that the order is 'activated'.
 
 const ENGINE_PATH = '/export-kit/game.js'
-const CONFIG_FIELDS = ['recipientName', 'senderName', 'dedication', 'theme', 'primaryColor', 'secondaryColor'] as const
+const CONFIG_FIELDS = [
+  'recipientName', 'senderName', 'dedication', 'theme', 'primaryColor', 'secondaryColor',
+  'difficulty', 'durationKey', 'eventTitle', 'eventDate', 'eventTime', 'eventLocation', 'eventMapUrl',
+  'gameType', 'reducedMotion',
+] as const
 
 export async function engineResponse(assets: Fetcher, url: URL, storedConfig: string): Promise<Response> {
   const asset = await assets.fetch(new Request(new URL(ENGINE_PATH, url.origin)))
@@ -16,7 +20,9 @@ export async function engineResponse(assets: Fetcher, url: URL, storedConfig: st
 
   // Whitelist fields so nothing else stored with the gift reaches the file
   const parsed = JSON.parse(storedConfig) as Record<string, unknown>
-  const config = Object.fromEntries(CONFIG_FIELDS.map((k) => [k, String(parsed[k] ?? '')]))
+  const config = Object.fromEntries(
+    CONFIG_FIELDS.flatMap((k) => parsed[k] == null ? [] : [[k, String(parsed[k])]])
+  )
   // Escape "<" so the JSON can never close a script tag
   const prefix = `window.MCXI_GIFT_CONFIG = ${JSON.stringify(config).replace(/</g, '\\u003c')};\n`
 

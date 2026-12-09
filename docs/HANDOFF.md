@@ -83,7 +83,36 @@ All prices stored in centavos (3000) in D1. Frontend `formatPriceMXN()` converts
 - Phase 13: Pagos Automáticos (Mercado Pago integration)
 - Future: bundle/package pricing system
 
+## Segunda tanda — 2026-12-07
+
+- Añadida `worker/migrations/0007_rate_limits_reset_at.sql`, que reconstruye la tabla efímera con el esquema `reset_at` y reinicia sus contadores.
+- El rate limit usa un `UPSERT ... RETURNING` atómico para evitar que solicitudes concurrentes superen el límite.
+- El flujo de pago ahora usa `VITE_PAYMENT_*` desde `.env`/configuración de despliegue y bloquea compras si faltan datos reales.
+- Añadido el script `npm run test:api` para alinear la documentación con el repositorio.
+- Verificada una base D1 local nueva con todas las migraciones: `rate_limits` termina con `key`, `count` y `reset_at`.
+
 ## Migrations
+
+## Revisión de lanzamiento — 2026-12-07
+
+### Cambios aplicados
+- Catálogo, detalle y personalizador leen plantillas activas y precios desde `/api/templates`.
+- Se conservaron aliases públicos en español y se añadió fallback SPA en `wrangler.toml`.
+- La experiencia de regalo se sirve sin el header/footer comercial.
+- La dificultad se valida y persiste; la exportación ZIP también la incluye.
+- Se agregó validación de `Origin`, protección de datos de comprador y se dejó de revelar el slug privado del regalo por consulta pública.
+- Se redujo el trabajo inicial de Phaser en tarjetas y se mejoraron reduced-motion, labels, estados `aria-pressed` y metadata social.
+
+### Verificaciones
+- `npm run typecheck` — PASS.
+- `npx tsc --noEmit -p worker/tsconfig.json` — PASS.
+- `npm run build` — PASS; queda advertencia de chunk Phaser grande.
+- `npm run lint` — BLOQUEADO por incompatibilidad de `typescript-eslint` con TypeScript 7.0.
+
+### Bloqueadores antes de aceptar pedidos públicos
+1. Las migraciones de rate limits tienen esquemas incompatibles (`window_start` frente a `reset_at`). Hace falta una migración correctiva compatible y probar base nueva y actualización antes de desplegar.
+2. Faltan datos reales de transferencia y canal para comprobantes; no activar campañas hasta configurarlos.
+3. La descarga ZIP aún debe verificarse sin red antes de prometer funcionamiento offline.
 - `0001_initial.sql` — Base schema (templates, orders, gifts, buyers, audit_log)
 - `0002_new_templates.sql` — 3 new games + template_versions
 - `0003_more_templates.sql` — 4 more games (snake, simon, breaker, balloons)

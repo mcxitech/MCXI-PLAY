@@ -35,6 +35,7 @@ export default class TiltScene extends Phaser.Scene {
   private hasGyro = false
   private noGyroText: Phaser.GameObjects.Text | null = null
   private orientationHandler: ((e: DeviceOrientationEvent) => void) | null = null
+  private fallbackActive = false
   private collectParticles: CollectParticle[] = []
   private ballTrail: BallTrailDot[] = []
   private bgStars: { x: number; y: number; r: number; phase: number; speed: number }[] = []
@@ -58,6 +59,7 @@ export default class TiltScene extends Phaser.Scene {
     this.tiltX = 0
     this.tiltY = 0
     this.hasGyro = false
+    this.fallbackActive = false
     this.collectParticles = []
     this.ballTrail = []
     this.bgStars = []
@@ -102,6 +104,8 @@ export default class TiltScene extends Phaser.Scene {
     this.pauseOverlay.setVisible(false)
 
     if (!this.gameConfig.isPreview) this.requestGyro()
+    else this.enableFallback('Vista previa: arrastra la esfera para moverla')
+    this.events.once('shutdown', this.cleanup, this)
     this.draw()
   }
 
@@ -117,7 +121,8 @@ export default class TiltScene extends Phaser.Scene {
           try {
             const perm = await doe.requestPermission!()
             if (perm === 'granted') this.bindOrientation()
-          } catch { /* denied */ }
+            else this.enableFallback('Puedes jugar arrastrando la esfera')
+          } catch { this.enableFallback('Puedes jugar arrastrando la esfera') }
         })
     } else {
       this.bindOrientation()
@@ -143,6 +148,28 @@ export default class TiltScene extends Phaser.Scene {
           }).setOrigin(0.5).setDepth(10)
       }
     })
+    this.time.delayedCall(2100, () => {
+      if (!this.hasGyro) this.enableFallback('Giroscopio no disponible: arrastra la esfera para jugar')
+    })
+  }
+
+  private enableFallback(message: string) {
+    if (this.fallbackActive) return
+    this.fallbackActive = true
+    this.noGyroText?.destroy()
+    this.noGyroText = this.add.text(this.scale.width / 2, this.scale.height - 25, message, {
+      fontFamily: '"Segoe UI", system-ui, sans-serif', fontSize: '12px', color: '#e9d5ff', align: 'center',
+    }).setOrigin(0.5).setDepth(10)
+    this.input.on('pointermove', this.handleFallbackPointer, this)
+  }
+
+  private handleFallbackPointer(pointer: Phaser.Input.Pointer) {
+    if (!this.fallbackActive || !pointer.isDown || this.paused || this.gameOver) return
+    const dx = pointer.x - this.ballX
+    const dy = pointer.y - this.ballY
+    const distance = Math.sqrt(dx * dx + dy * dy) || 1
+    this.tiltX = Phaser.Math.Clamp(dx / distance * 1.2, -1, 1)
+    this.tiltY = Phaser.Math.Clamp(dy / distance * 1.2, -1, 1)
   }
 
   update(_time: number, delta: number) {
@@ -371,14 +398,13 @@ export default class TiltScene extends Phaser.Scene {
     return c
   }
 
-  shutdown() {
+  private cleanup() {
     if (this.orientationHandler) {
       window.removeEventListener('deviceorientation', this.orientationHandler)
       this.orientationHandler = null
     }
+    this.input.off('pointermove', this.handleFallbackPointer, this)
   }
 
-  destroy() {
-    this.shutdown()
-  }
+  destroy() { this.cleanup() }
 }

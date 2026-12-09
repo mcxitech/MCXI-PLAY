@@ -1,6 +1,8 @@
 import Phaser from 'phaser'
 import type { GameConfig } from './config'
 import { DEFAULT_CONFIG, hexToNumber } from './config'
+import { dedicationForEdition } from './edition'
+import { isReducedMotion } from './ui'
 
 interface Firework {
   x: number; y: number; vx: number; vy: number
@@ -52,6 +54,7 @@ export default class VictoryScene extends Phaser.Scene {
 
   create() {
     const { width, height } = this.scale
+    const reducedMotion = isReducedMotion(this)
     const primary = hexToNumber(this.gameConfig.primaryColor)
     const secondary = hexToNumber(this.gameConfig.secondaryColor)
 
@@ -88,7 +91,7 @@ export default class VictoryScene extends Phaser.Scene {
     this.tweens.add({
       targets: this.titleText,
       alpha: 1, scaleX: 1, scaleY: 1,
-      duration: 800,
+      duration: reducedMotion ? 0 : 800,
       ease: 'Back.easeOut',
     })
 
@@ -105,8 +108,8 @@ export default class VictoryScene extends Phaser.Scene {
     this.tweens.add({
       targets: this.messageText,
       alpha: 1, y: centerY - 50,
-      duration: 600,
-      delay: 400,
+      duration: reducedMotion ? 0 : 600,
+      delay: reducedMotion ? 0 : 400,
       ease: 'Power2',
     })
 
@@ -122,8 +125,8 @@ export default class VictoryScene extends Phaser.Scene {
     this.tweens.add({
       targets: dedBox,
       alpha: 1,
-      duration: 600,
-      delay: 700,
+      duration: reducedMotion ? 0 : 600,
+      delay: reducedMotion ? 0 : 700,
     })
 
     if (isDemo) {
@@ -172,7 +175,7 @@ export default class VictoryScene extends Phaser.Scene {
       this.tweens.add({ targets: ctaText, alpha: 1, duration: 500, delay: 1200 })
     } else {
       this.dedicationText = this.add
-        .text(width / 2, centerY + 30, `"${this.gameConfig.dedication}"`, {
+        .text(width / 2, centerY + 30, `"${dedicationForEdition(this.gameConfig.dedication)}"`, {
           fontFamily: '"Segoe UI", system-ui, sans-serif',
           fontSize: '16px',
           color: '#e9d5ff',
@@ -264,7 +267,7 @@ export default class VictoryScene extends Phaser.Scene {
         this.scene.start('Main', { config: this.gameConfig })
       })
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < (reducedMotion ? 0 : 5); i++) {
       this.time.delayedCall(200 + i * 400, () => {
         this.launchFirework(width, height, primary, secondary)
       })

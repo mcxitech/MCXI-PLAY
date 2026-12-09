@@ -10,6 +10,15 @@ export interface GameConfig {
   difficulty: Difficulty
   isDemo?: boolean
   isPreview?: boolean
+  eventTitle?: string
+  eventDate?: string
+  eventTime?: string
+  eventLocation?: string
+  eventMapUrl?: string
+  eventOccasion?: string
+  durationKey?: 'quick' | 'standard' | 'extended'
+  gameType?: string
+  reducedMotion?: boolean
 }
 
 export const DEFAULT_CONFIG: GameConfig = {

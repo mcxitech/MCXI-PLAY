@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type Phaser from 'phaser'
 import PhaserGame from './PhaserGame'
@@ -39,6 +39,15 @@ export default function GameWithHelp({ config, gameType, className, instructions
     }
   }
 
+  useEffect(() => {
+    if (!showHelp) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeHelp()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [showHelp])
+
   return (
     <div className="relative">
       <PhaserGame
@@ -52,6 +61,8 @@ export default function GameWithHelp({ config, gameType, className, instructions
       <button
         type="button"
         onClick={openHelp}
+        aria-haspopup="dialog"
+        aria-expanded={showHelp}
         className="absolute top-2 right-2 z-10 bg-slate-900/80 backdrop-blur-sm text-purple-300 hover:text-white text-xs font-medium px-3 py-1.5 rounded-lg border border-purple-500/30 hover:border-purple-400/50 transition-all duration-200 active:scale-95"
       >
         {t('demo.howToPlayBtn')}
@@ -61,12 +72,15 @@ export default function GameWithHelp({ config, gameType, className, instructions
         <div
           className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 backdrop-blur-sm rounded-xl"
           onClick={closeHelp}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="game-help-title"
         >
           <div
             className="mx-4 max-w-xs w-full bg-slate-900/95 border border-purple-500/30 rounded-xl p-5 shadow-2xl shadow-purple-900/30 animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-white font-semibold text-sm mb-3 flex items-center gap-2">
+            <h3 id="game-help-title" className="text-white font-semibold text-sm mb-3 flex items-center gap-2">
               <span className="w-5 h-5 rounded-md bg-purple-600/20 flex items-center justify-center text-[10px]">?</span>
               {t('demo.howToPlayBtn')}
             </h3>

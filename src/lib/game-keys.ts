@@ -9,4 +9,6 @@ export const GAME_KEY_MAP: Record<string, string> = {
   'balloon-pop': 'balloonPop',
   'tilt-labyrinth': 'tiltLabyrinth',
   'shake-gift': 'shakeGift',
+  'pixel-hop': 'pixelHop',
+  'pixel-dash': 'pixelDash',
 }

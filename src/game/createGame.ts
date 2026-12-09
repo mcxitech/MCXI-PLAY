@@ -11,6 +11,8 @@ import BreakerScene from './BreakerScene'
 import BalloonScene from './BalloonScene'
 import TiltScene from './TiltScene'
 import ShakeScene from './ShakeScene'
+import PixelHopScene from './PixelHopScene'
+import PixelDashScene from './PixelDashScene'
 import type { GameConfig } from './config'
 
 function getScenesForGameType(gameType: string): (typeof Phaser.Scene)[] {
@@ -33,6 +35,10 @@ function getScenesForGameType(gameType: string): (typeof Phaser.Scene)[] {
       return [BootScene, TiltScene, VictoryScene]
     case 'shake-gift':
       return [BootScene, ShakeScene, VictoryScene]
+    case 'pixel-hop':
+      return [BootScene, PixelHopScene, VictoryScene]
+    case 'pixel-dash':
+      return [BootScene, PixelDashScene, VictoryScene]
     default:
       return [BootScene, MainScene, VictoryScene]
   }
@@ -43,14 +49,22 @@ export function createGame(
   config?: Partial<GameConfig>,
   gameType?: string,
 ): Phaser.Game {
-  const scenes = getScenesForGameType(gameType ?? 'catch-hearts')
+  const resolvedGameType = gameType ?? config?.gameType ?? 'catch-hearts'
+  const scenes = getScenesForGameType(resolvedGameType)
   const isPreview = !!config?.isPreview
+  const reducedMotion = typeof window !== 'undefined'
+    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
 
   const game = new Phaser.Game({
     type: isPreview ? Phaser.CANVAS : Phaser.AUTO,
     parent,
     width: 400,
     height: 600,
+    render: {
+      pixelArt: true,
+      antialias: false,
+      roundPixels: true,
+    },
     backgroundColor: '#1e1b4b',
     scale: {
       mode: Phaser.Scale.FIT,
@@ -75,6 +89,8 @@ export function createGame(
   })
 
   game.registry.set('gameConfig', config)
+  game.registry.set('gameType', resolvedGameType)
+  game.registry.set('reducedMotion', reducedMotion)
 
   game.events.on('ready', () => {
     if (isPreview) {

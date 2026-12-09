@@ -11,6 +11,10 @@ export default class BootScene extends Phaser.Scene {
 
   create() {
     const { width, height } = this.scale
+    if (this.registry.get('reducedMotion') === true) {
+      this.scene.start('Main', { config: this.registry.get('gameConfig') })
+      return
+    }
 
     this.add.rectangle(width / 2, height / 2, width, height, 0x0a0820).setOrigin(0.5)
 

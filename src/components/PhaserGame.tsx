@@ -16,11 +16,20 @@ export default function PhaserGame({ config, gameType, className, aspect, onGame
 
   useEffect(() => {
     let destroyed = false
+    const resetPointer = () => gameRef.current?.input.activePointer.reset()
 
     async function init() {
       const { createGame } = await import('@/game/createGame')
       if (destroyed || !containerRef.current) return
       gameRef.current = createGame(containerRef.current, config, gameType)
+      const canvas = containerRef.current.querySelector('canvas')
+      if (canvas) {
+        canvas.style.imageRendering = 'pixelated'
+        canvas.style.touchAction = 'none'
+      }
+      containerRef.current.style.touchAction = 'none'
+      containerRef.current.addEventListener('pointercancel', resetPointer)
+      window.addEventListener('blur', resetPointer)
       onGame?.(gameRef.current)
     }
 
@@ -28,6 +37,8 @@ export default function PhaserGame({ config, gameType, className, aspect, onGame
 
     return () => {
       destroyed = true
+      containerRef.current?.removeEventListener('pointercancel', resetPointer)
+      window.removeEventListener('blur', resetPointer)
       if (gameRef.current) {
         gameRef.current.destroy(true)
         gameRef.current = null
@@ -40,6 +51,7 @@ export default function PhaserGame({ config, gameType, className, aspect, onGame
     <div
       ref={containerRef}
       className={`${aspect ?? 'aspect-[2/3]'} rounded-xl overflow-hidden ${className ?? ''}`}
+      style={{ touchAction: 'none' }}
     />
   )
 }

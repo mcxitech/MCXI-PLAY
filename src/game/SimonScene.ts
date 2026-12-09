@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import type { GameConfig } from './config'
 import { DEFAULT_CONFIG, hexToNumber } from './config'
+import { addCommonPause } from './ui'
 
 const DIFFICULTY_SETTINGS = {
   easy:   { rounds: 4 },
@@ -54,6 +55,7 @@ export default class SimonScene extends Phaser.Scene {
   }
 
   create() {
+    addCommonPause(this)
     const { width, height } = this.scale
     this.add.rectangle(width / 2, height / 2, width, height, 0x0a0820).setOrigin(0.5)
 
@@ -85,6 +87,9 @@ export default class SimonScene extends Phaser.Scene {
     this.msgText = this.add.text(width / 2, height - 50, 'Observa...', {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontSize: '16px', fontStyle: 'bold', color: '#a78bfa',
       stroke: '#1e1b4b', strokeThickness: 2,
+    }).setOrigin(0.5).setDepth(10)
+    this.add.text(width / 2, height - 22, 'Teclado: 1-4 o Q-W-E-R', {
+      fontFamily: '"Segoe UI", system-ui, sans-serif', fontSize: '11px', color: '#c4b5fd',
     }).setOrigin(0.5).setDepth(10)
 
     const cx = width / 2
@@ -123,6 +128,17 @@ export default class SimonScene extends Phaser.Scene {
 
       const zone = this.add.zone(p.x, p.y, size, size).setInteractive({ useHandCursor: true }).setDepth(4)
       zone.on('pointerdown', () => this.playerPress(i))
+    }
+
+    if (this.input.keyboard) {
+      this.input.keyboard.on('keydown', (event: KeyboardEvent) => {
+        const key = event.key.toLowerCase()
+        const index = ['1', 'q', '2', 'w', '3', 'e', '4', 'r'].indexOf(key)
+        if (index !== -1) {
+          this.playerPress(Math.floor(index / 2))
+          event.preventDefault()
+        }
+      })
     }
 
     const centerDot = this.add.graphics().setDepth(3)

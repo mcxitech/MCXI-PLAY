@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import type { GameConfig } from './config'
 import { DEFAULT_CONFIG, hexToNumber } from './config'
+import { addPreviewWatermark } from './edition'
 
 const DIFFICULTY_SETTINGS = {
   easy:   { hearts: 5,  obstacles: 1, obstacleSpeed: 0.6, playerSpeed: 340 },
@@ -79,6 +80,7 @@ export default class MainScene extends Phaser.Scene {
     this.playerGlow = this.add.graphics().setDepth(4)
     this.spawnHearts(width, height, primary)
     this.spawnObstacles(width, height, secondary)
+    addPreviewWatermark(this)
 
     this.scoreText = this.add
       .text(16, 16, this.scoreLabel(), {

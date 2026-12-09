@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import type { GameConfig } from './config'
 import { DEFAULT_CONFIG, hexToNumber } from './config'
+import { addCommonPause } from './ui'
 
 const DIFFICULTY_GRID = {
   easy:   { cols: 3, rows: 2 },
@@ -43,6 +44,8 @@ export default class MemoryScene extends Phaser.Scene {
   private rows = 3
   private totalPairs = 6
   private autoMemory: Map<number, number> = new Map()
+  private selectedCard = 0
+  private selectionGfx!: Phaser.GameObjects.Graphics
 
   constructor() {
     super('Main')
@@ -64,9 +67,11 @@ export default class MemoryScene extends Phaser.Scene {
     this.time2 = 0
     this.streak = 0
     this.autoMemory = new Map()
+    this.selectedCard = 0
   }
 
   create() {
+    addCommonPause(this)
     const { width, height } = this.scale
     const primary = hexToNumber(this.gameConfig.primaryColor)
     const secondary = hexToNumber(this.gameConfig.secondaryColor)
@@ -82,6 +87,7 @@ export default class MemoryScene extends Phaser.Scene {
     }
 
     this.gfx = this.add.graphics().setDepth(15)
+    this.selectionGfx = this.add.graphics().setDepth(16)
 
     this.add
       .text(width / 2, 28, `¡Encuentra las parejas, ${this.gameConfig.recipientName}!`, {
@@ -106,6 +112,10 @@ export default class MemoryScene extends Phaser.Scene {
       })
       .setOrigin(1, 0).setDepth(10)
 
+    this.add.text(width / 2, height - 18, 'Flechas: elegir · Enter/Espacio: voltear · 1-9: carta', {
+      fontFamily: '"Segoe UI", system-ui, sans-serif', fontSize: '11px', color: '#c4b5fd',
+    }).setOrigin(0.5).setDepth(10)
+
     const symbols = this.shuffleArray([...Array(this.totalPairs).keys(), ...Array(this.totalPairs).keys()])
 
     const cardW = 70
@@ -125,6 +135,29 @@ export default class MemoryScene extends Phaser.Scene {
         const symbol = symbols[idx]!
         this.createCard(x, y, cardW, cardH, symbol, primary, secondary, idx)
       }
+    }
+
+    if (this.input.keyboard) {
+      this.input.keyboard.on('keydown', (event: KeyboardEvent) => {
+        const key = event.key.toLowerCase()
+        if (key === 'arrowleft' || key === 'arrowup') {
+          this.moveSelection(key === 'arrowleft' ? -1 : -this.cols)
+          event.preventDefault()
+        } else if (key === 'arrowright' || key === 'arrowdown') {
+          this.moveSelection(key === 'arrowright' ? 1 : this.cols)
+          event.preventDefault()
+        } else if (key === 'enter' || key === ' ') {
+          this.flipSelectedCard()
+          event.preventDefault()
+        } else if (/^[1-9]$/.test(key)) {
+          const index = Number(key) - 1
+          if (index < this.cards.length) {
+            this.selectedCard = index
+            this.flipSelectedCard()
+          }
+          event.preventDefault()
+        }
+      })
     }
 
     this.generateMatchSound()
@@ -198,6 +231,26 @@ export default class MemoryScene extends Phaser.Scene {
         card.glow.setAlpha(pulse)
       }
     }
+
+    this.selectionGfx.clear()
+    const selected = this.cards[this.selectedCard]
+    if (selected && !selected.matched) {
+      this.selectionGfx.lineStyle(3, 0xfbbf24, 0.95)
+      this.selectionGfx.strokeRoundedRect(selected.container.x - 38, selected.container.y - 48, 76, 96, 12)
+    }
+  }
+
+  private moveSelection(delta: number) {
+    const row = Math.floor(this.selectedCard / this.cols)
+    const col = this.selectedCard % this.cols
+    const nextRow = delta < -1 ? Math.max(0, row - 1) : delta > 1 ? Math.min(this.rows - 1, row + 1) : row
+    const nextCol = delta === -1 ? Math.max(0, col - 1) : delta === 1 ? Math.min(this.cols - 1, col + 1) : col
+    this.selectedCard = nextRow * this.cols + nextCol
+  }
+
+  private flipSelectedCard() {
+    const card = this.cards[this.selectedCard]
+    if (card) this.flipCard(card, card.face, card.symbolGfx, card.back, card.qMark, card.pattern)
   }
 
   private createCard(x: number, y: number, w: number, h: number, symbol: number, primary: number, secondary: number, idx: number) {

@@ -26,6 +26,7 @@ export default class ShakeScene extends Phaser.Scene {
   private hasMotion = false
   private noMotionText: Phaser.GameObjects.Text | null = null
   private motionHandler: ((e: DeviceMotionEvent) => void) | null = null
+  private fallbackActive = false
   private lastAccel = { x: 0, y: 0, z: 0 }
   private bgStars: { x: number; y: number; r: number; phase: number; speed: number }[] = []
   private time2 = 0
@@ -44,6 +45,7 @@ export default class ShakeScene extends Phaser.Scene {
     this.shakeCount = 0
     this.gameOver = false
     this.paused = false
+    this.fallbackActive = false
     this.particles = []
     this.bgStars = []
     this.time2 = 0
@@ -101,6 +103,7 @@ export default class ShakeScene extends Phaser.Scene {
     } else {
       this.requestMotion()
     }
+    this.events.once('shutdown', this.cleanup, this)
   }
 
   private requestMotion() {
@@ -115,7 +118,8 @@ export default class ShakeScene extends Phaser.Scene {
           try {
             const perm = await dme.requestPermission!()
             if (perm === 'granted') { this.bindMotion(); btn.destroy() }
-          } catch { /* denied */ }
+            else { btn.destroy(); this.enableFallback('Toca la caja para abrirla') }
+          } catch { btn.destroy(); this.enableFallback('Toca la caja para abrirla') }
         })
     } else {
       this.bindMotion()
@@ -149,6 +153,26 @@ export default class ShakeScene extends Phaser.Scene {
           }).setOrigin(0.5).setDepth(10)
       }
     })
+    this.time.delayedCall(2100, () => {
+      if (!this.hasMotion) this.enableFallback('Acelerómetro no disponible: toca la caja para jugar')
+    })
+  }
+
+  private enableFallback(message: string) {
+    if (this.fallbackActive) return
+    this.fallbackActive = true
+    this.noMotionText?.destroy()
+    this.noMotionText = this.add.text(this.scale.width / 2, this.scale.height - 25, message, {
+      fontFamily: '"Segoe UI", system-ui, sans-serif', fontSize: '12px', color: '#e9d5ff', align: 'center',
+    }).setOrigin(0.5).setDepth(10)
+    this.input.on('pointerdown', this.handleFallbackTap, this)
+  }
+
+  private handleFallbackTap(pointer: Phaser.Input.Pointer) {
+    if (!this.fallbackActive || this.paused || this.gameOver) return
+    if (Phaser.Math.Distance.Between(pointer.x, pointer.y, this.boxContainer.x, this.boxContainer.y) < 120) {
+      this.registerShake()
+    }
   }
 
   private registerShake() {
@@ -352,14 +376,13 @@ export default class ShakeScene extends Phaser.Scene {
     return c
   }
 
-  shutdown() {
+  private cleanup() {
     if (this.motionHandler) {
       window.removeEventListener('devicemotion', this.motionHandler)
       this.motionHandler = null
     }
+    this.input.off('pointerdown', this.handleFallbackTap, this)
   }
 
-  destroy() {
-    this.shutdown()
-  }
+  destroy() { this.cleanup() }
 }

@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import type { GameConfig } from './config'
 import { DEFAULT_CONFIG, hexToNumber } from './config'
+import { addCommonPause } from './ui'
 
 const DIFFICULTY_SETTINGS = {
   easy:   { taps: 15 },
@@ -48,6 +49,7 @@ export default class PinataScene extends Phaser.Scene {
   }
 
   create() {
+    addCommonPause(this)
     const { width, height } = this.scale
     const primary = hexToNumber(this.gameConfig.primaryColor)
     const secondary = hexToNumber(this.gameConfig.secondaryColor)

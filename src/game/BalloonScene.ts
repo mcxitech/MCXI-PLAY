@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import type { GameConfig } from './config'
 import { DEFAULT_CONFIG, hexToNumber } from './config'
+import { addCommonPause } from './ui'
 
 const DIFFICULTY_SETTINGS = {
   easy:   { goal: 10, maxMisses: 8, spawnMs: 900,  speedMult: 0.7 },
@@ -38,6 +39,8 @@ export default class BalloonScene extends Phaser.Scene {
   private combo = 0
   private comboTimer = 0
   private comboText!: Phaser.GameObjects.Text
+  private selectedBalloon: Balloon | null = null
+  private selectionGfx!: Phaser.GameObjects.Graphics
 
   constructor() {
     super('Main')
@@ -57,9 +60,11 @@ export default class BalloonScene extends Phaser.Scene {
     this.time2 = 0
     this.combo = 0
     this.comboTimer = 0
+    this.selectedBalloon = null
   }
 
   create() {
+    addCommonPause(this)
     const { width, height } = this.scale
     this.add.rectangle(width / 2, height / 2, width, height, 0x0a0820).setOrigin(0.5)
 
@@ -72,6 +77,7 @@ export default class BalloonScene extends Phaser.Scene {
     }
 
     this.gfx = this.add.graphics().setDepth(1)
+    this.selectionGfx = this.add.graphics().setDepth(5)
 
     this.add.text(width / 2, 25, `¡${this.gameConfig.recipientName}, revienta los globos!`, {
       fontFamily: '"Segoe UI", system-ui, sans-serif', fontSize: '14px', fontStyle: 'bold',
@@ -94,6 +100,24 @@ export default class BalloonScene extends Phaser.Scene {
       fontSize: '22px', fontStyle: 'bold', color: '#fbbf24',
       stroke: '#1e1b4b', strokeThickness: 4,
     }).setOrigin(0.5).setDepth(10).setAlpha(0)
+    this.add.text(width / 2, height - 18, 'Flechas: elegir globo · Enter/Espacio: reventar', {
+      fontFamily: '"Segoe UI", system-ui, sans-serif', fontSize: '11px', color: '#c4b5fd',
+    }).setOrigin(0.5).setDepth(10)
+
+    if (this.input.keyboard) {
+      this.input.keyboard.on('keydown', (event: KeyboardEvent) => {
+        const key = event.key.toLowerCase()
+        if (key === 'arrowleft' || key === 'arrowright') {
+          this.selectBalloon(key === 'arrowright' ? 1 : -1)
+          event.preventDefault()
+        } else if (key === 'enter' || key === ' ') {
+          if (!this.selectedBalloon && this.balloons.length > 0) this.selectedBalloon = this.balloons[0]!
+          const balloon = this.selectedBalloon
+          if (balloon) this.popBalloon(balloon.container, balloon.hitZone, balloon.color)
+          event.preventDefault()
+        }
+      })
+    }
 
     this.spawnTimer = this.time.addEvent({
       delay: this.ds.spawnMs, callback: () => this.spawnBalloon(), loop: true,
@@ -154,6 +178,13 @@ export default class BalloonScene extends Phaser.Scene {
       const twinkle = 0.12 + Math.sin(this.time2 * star.speed + star.phase) * 0.12
       this.gfx.fillStyle(0xc4b5fd, twinkle)
       this.gfx.fillCircle(star.x, star.y, star.r)
+    }
+
+    if (this.selectedBalloon && !this.balloons.includes(this.selectedBalloon)) this.selectedBalloon = null
+    this.selectionGfx.clear()
+    if (this.selectedBalloon) {
+      this.selectionGfx.lineStyle(3, 0xfbbf24, 0.95)
+      this.selectionGfx.strokeEllipse(this.selectedBalloon.container.x, this.selectedBalloon.container.y, 54, 64)
     }
 
     for (let i = this.popParticles.length - 1; i >= 0; i--) {
@@ -218,6 +249,7 @@ export default class BalloonScene extends Phaser.Scene {
 
     const speed = (55 + Math.random() * 50 + this.popped * 2) * this.ds.speedMult
     this.balloons.push({ container: c, speed, hitZone, color })
+    if (!this.selectedBalloon) this.selectedBalloon = this.balloons[this.balloons.length - 1]!
 
     this.tweens.add({
       targets: c, scaleX: 1.04, scaleY: 0.96,
@@ -232,7 +264,9 @@ export default class BalloonScene extends Phaser.Scene {
     const idx = this.balloons.findIndex(b => b.container === container)
     if (idx === -1) return
 
+    const removed = this.balloons[idx]
     this.balloons.splice(idx, 1)
+    if (this.selectedBalloon === removed) this.selectedBalloon = null
     this.popped++
     this.combo++
     this.comboTimer = 2
@@ -288,6 +322,13 @@ export default class BalloonScene extends Phaser.Scene {
         this.scene.start('Victory', { config: this.gameConfig, victoryMessage: '¡Reventaste todos los globos!' })
       })
     }
+  }
+
+  private selectBalloon(direction: number) {
+    if (this.balloons.length === 0) return
+    const current = this.selectedBalloon ? this.balloons.indexOf(this.selectedBalloon) : -1
+    const next = (current + direction + this.balloons.length) % this.balloons.length
+    this.selectedBalloon = this.balloons[next]!
   }
 
   private showGameOver() {
